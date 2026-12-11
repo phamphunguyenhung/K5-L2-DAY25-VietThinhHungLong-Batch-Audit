@@ -35,6 +35,8 @@ Nguồn: `scripts/model_tables.py` đọc `data/` và `ket-qua/flags.csv`. Bản
 
 Số của Day 24 lấy từ `day24/ket-qua/script_report.md` và `day24/ket-qua/bai_hoc_vong1.md`.
 
+**Chưa kiểm chứng (Viet, 11/12):** thư mục `day24/` không có trong repo này, nên các số Day 24 dưới đây chưa đối chiếu được với nguồn. Cần nhóm đối chiếu với bài Day 24 của mình trước khi nộp.
+
 1. **Cờ E3 của script ở Day 24 có precision 3,4%** (1/29). Ở Day 25, lô 4 có 48 cờ E3 trên xe, nên cần kiểm xem đây có phải cờ đúng không trước khi kết luận. Đây là chỗ dễ nhầm nhất.
 2. **Day 24 ghi nhận pre-label bỏ sót vật gần xe ego hoặc bị che** (bài học 6). Ở Day 25, box Cyclist gần xe (0–20 m) bị cờ E2 nhiều. Chưa rõ là lỗi tương tự hay không.
 3. **Day 24 ghi nhận E6 có recall 0%** (0/11), tức script không bắt được box ma. Ở Day 25, E6 chỉ có vài trường hợp, nên chưa đủ dữ liệu để so.
@@ -52,6 +54,20 @@ Số của Day 24 lấy từ `day24/ket-qua/script_report.md` và `day24/ket-qua
 1. Kiểm lại quy tắc đặt đáy box trên lo6 (TK-001).
 2. Kiểm lại kích thước Car trong tập lo4 (TK-002).
 3. Trước khi sửa script, kiểm cờ E2 gần xe trên camera để tách lỗi thật và cờ nhiễu (TK-003).
+
+## 5b. Số đo LiDAR bổ sung (Viet, chưa mở CVAT)
+
+Đo trên frame có LiDAR trong gói QC (6 frame mỗi lô), đáy box trừ mặt đất ước lượng, dương = box cao hơn đất:
+
+| Lô | Lớp | Ví dụ box (khoảng cách, lệch, số điểm) |
+| --- | --- | --- |
+| lo6 | Car | s05f41 p1 (4,5 m, +0,63 m, 2679); s04f47 p8 (7,6 m, +0,60 m, 2380); s01f43 p19 (6,4 m, +0,56 m, 2132) |
+| lo6 | Cyclist | s05f41 p22 (6,2 m, +0,95 m, 834); s03f57 p23 (12,1 m, +0,85 m, 386) |
+| lo1 | Cyclist | s01f29 p37 (8,7 m, +0,49 m, 434); s03f49 p21 (14,2 m, +0,62 m, 249) |
+| lo4 | Cyclist | s03f52 p17 (14,2 m, +0,83 m, 273); p6 (12,6 m, +0,66 m, 242) |
+| lo4 | Car (E3) | s03f52 p14 (3,72 × 1,44 × 1,24 m); s02f06 p20 (3,72 × 1,43 × 1,21 m) |
+
+Lệch dương đều, nhất quán ở lo6, ủng hộ giả thuyết lỗi độ cao cả lô. Chưa nhìn camera nên chưa xác nhận.
 
 ## 6. Việc còn lại
 
