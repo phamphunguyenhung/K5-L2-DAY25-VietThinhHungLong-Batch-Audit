@@ -2,7 +2,19 @@
 
 - Mã nhóm: `VietThinhHungLong`
 - Lớp: `K5-L2`
-- Fork Public: https://github.com/phamphunguyenhung/K5-L2-DAY25-VietThinhHungLong-BatchAudit
+- Fork Public: https://github.com/phamphunguyenhung/K5-L2-DAY25-VietThinhHungLong-Batch-Audit
+
+## Thành viên
+
+Mỗi người một dòng. Cột MSSV giữ nguyên để `labkit` đối chiếu với tên file báo cáo cá nhân.
+
+| MSSV | Họ và tên | Mã vai | Bí danh |
+| --- | --- | --- | --- |
+| CHƯA CÓ (Viet cung cấp) | Nguyễn Xuân Việt | P3 | Viet |
+| CHƯA CÓ (Thinh cung cấp) | Bùi Văn Thịnh | P2 | Thinh |
+| 2A202604062 | Phạm Phú Nguyễn Hưng | P5 | NHung |
+| 2A202604058 | Trần Nguyễn Phi Long | P4 | Long |
+| 2A202603247 | Trần Thành Hùng | P1 | THung |
 
 ## Tên gọi trong nhóm
 
