@@ -52,3 +52,10 @@ Mẫu `TEAM.md` gốc của bài yêu cầu mỗi lô qua 3 người khác nhau 
 - [ ] Coach xác nhận cách chia lô
 - [ ] Mỗi người chấp nhận lời mời và mở PR cá nhân
 - [ ] Mỗi người comment tiến độ vào issue của mình
+
+## Cách trao đổi
+
+- Mọi thắc mắc và tiến độ đều viết vào issue của phần việc đó trên GitHub, không chỉ nhắn riêng.
+- Nếu cần ai trả lời, ghi tên bạn đó bằng `@tên-github` trong comment để họ nhận thông báo.
+- Hướng dẫn QC: `docs/guideline_qc.md`. Số liệu QC đã xuất: file trong thư mục Drive chung.
+- Việc đã xong thì commit hoặc gửi file, rồi comment lên issue để người khác biết.
