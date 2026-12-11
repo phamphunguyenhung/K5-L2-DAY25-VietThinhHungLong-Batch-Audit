@@ -6,9 +6,8 @@
       "type": "L-NONE",
       "scope": "",
       "fix": {},
-      "evidence": "219 box (Car n=141). Car base_err cục bộ +0.068m, Cyclist +0.209m, Ped +0.125m; Car l=4.038m (57.4% trong B4.3). Cờ L-Z của script là nhiễu do nền đường dốc; soi 2 box E2 đều lỗi lẻ. Đang Hold do chưa hoàn thành 11 mẫu QC trên CVAT.",
-      "verdict": "Hold",
-      "root_cause": "quy trình",
+      "evidence": "219 box (Car n=141). Car base_err cục bộ +0.068m, Cyclist +0.209m, Ped +0.125m; Car l=4.038m (57.4% trong B4.3). Cờ L-Z của script là nhiễu do nền đường dốc; soi 2 box E2 đều lỗi lẻ. QC 11/11 mẫu (P3): 6 E6 nặng, 2 E2, 1 E4, 2 E7 (lỗi lẻ của model, ghi nhận ở TK-004, không phải lỗi cả lô).",
+      "verdict": "Release",
       "opened": 2,
       "final_file": ""
     },
