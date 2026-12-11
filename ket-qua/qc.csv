@@ -31,26 +31,26 @@ lo3,s04f59,p18,Car,5102216d5d23b1096c1a4f179e0ddb58ac0099450f2f0d5f3b1a5861e8867
 lo3,s05f12,p7,Car,5102216d5d23b1096c1a4f179e0ddb58ac0099450f2f0d5f3b1a5861e8867a18,,,,
 lo3,s05f12,p10,Car,5102216d5d23b1096c1a4f179e0ddb58ac0099450f2f0d5f3b1a5861e8867a18,,,,
 lo3,s05f24,p25,Cyclist,5102216d5d23b1096c1a4f179e0ddb58ac0099450f2f0d5f3b1a5861e8867a18,,,,
-lo4,s02f06,p20,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,E2,chinh,"đáy thấp hơn mặt đất 0,40 m, 271 điểm; dài 3,72 rộng 1,43 cao 1,21 dưới Bảng 4.3 (E3 phụ); LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s03f52,p5,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,,,"CHƯA KẾT LUẬN: kích thước trong biên 15% nhưng ngoài Bảng 4.3, 10 điểm; cần nhìn camera; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s03f52,p6,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,E2,nang,"đáy cao hơn mặt đất 0,65 m, 242 điểm; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s03f52,p14,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,E2,nang,"đáy thấp hơn mặt đất 0,80 m, 315 điểm; E3 phụ; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s03f52,p16,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,OK,,"đáy lệch 0,08 m, 93 điểm; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s03f52,p32,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,E2,chinh,"đáy cao hơn mặt đất 0,45 m, 98 điểm; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s04f27,p1,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,E3,chinh,"rộng 1,39 < 1,7 (Bảng 4.3), điểm LiDAR trong box rộng 1,47; đáy ổn; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s04f27,p11,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,,,"CHƯA KẾT LUẬN: 44,8 m, 16 điểm, sát ngưỡng kích thước; cần nhìn camera; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo4,s05f09,p19,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,Viet,,,"CHƯA KẾT LUẬN: không lỗi số liệu, sát ngưỡng kích thước; cần nhìn camera; LiDAR số liệu, chưa xem camera, AI hỗ trợ"
-lo5,s01f18,p1,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s01f18,p10,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s01f18,p23,Cyclist,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s01f40,p6,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s01f40,p28,Cyclist,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s01f40,p34,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s02f33,p9,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s05f19,p4,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s05f19,p9,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s05f19,p25,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
-lo5,s05f19,p29,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,,,,
+lo4,s02f06,p20,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s03f52,p5,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s03f52,p6,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s03f52,p14,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s03f52,p16,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s03f52,p32,Cyclist,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s04f27,p1,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s04f27,p11,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo4,s05f09,p19,Car,6b63f7498ed8122f182132ed554af538b7c8a3f1dc99be6a6497a6565e58f0e1,,,,
+lo5,s01f18,p1,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,E2,chinh,"CVAT side view: đáy box lệch mặt đất -0,41 m (> 0,3 m)"
+lo5,s01f18,p10,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,E6,nang,"CVAT: box ma, 1 điểm LiDAR ở 34,4 m, không có xe thật"
+lo5,s01f18,p23,Cyclist,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,CVAT: khớp LiDAR và camera
+lo5,s01f40,p6,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,CVAT: khớp LiDAR và camera
+lo5,s01f40,p28,Cyclist,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,E2,chinh,"CVAT side view: đáy box bay cao +0,65 m (> 0,3 m)"
+lo5,s01f40,p34,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,CVAT: khớp LiDAR và camera
+lo5,s02f33,p9,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,E6,nang,"CVAT: box ma, 0 điểm LiDAR, đáy lệch +0,55 m"
+lo5,s05f19,p4,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,CVAT: khớp LiDAR và camera
+lo5,s05f19,p9,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,E3,chinh,"CVAT: Car dài 3,27 m (< 3,8 m Bảng 4.3), kèm lệch đáy -0,38 m"
+lo5,s05f19,p25,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,"CVAT: hộp khớp xe thật (cờ E2 giả do ground_z nhiễu -0,74 m)"
+lo5,s05f19,p29,Car,2f078c946466f279fbb2a495ed8d2ae1e55df723ea544c1c4b3b7c1e44123b96,P4,OK,,CVAT: khớp LiDAR và camera
 lo6,s01f56,p3,Car,67ec6f74e9f89486e64f2f0f16c89329b4f74e38d300aa2383408358f86bf59d,,,,
 lo6,s01f56,p24,Cyclist,67ec6f74e9f89486e64f2f0f16c89329b4f74e38d300aa2383408358f86bf59d,,,,
 lo6,s02f34,p23,Car,67ec6f74e9f89486e64f2f0f16c89329b4f74e38d300aa2383408358f86bf59d,,,,
