@@ -4,6 +4,8 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 
 ASSIGNEE = {
@@ -16,6 +18,49 @@ ASSIGNEE = {
 }
 
 
+def is_pending_row(r):
+    return not (r["reviewer"] and (r["code"] == "OK" or (r["code"] and r["level"])))
+
+
+def load_box_coords(lot):
+    fixed = ROOT / "ket-qua" / f"{lot}_fixed.json"
+    path = fixed if fixed.is_file() else (ROOT / "data" / lot / "prelabel.json")
+    if not path.is_file():
+        return {}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    coords = {}
+    for frame, items in doc["frames"].items():
+        for n, raw in enumerate(items, 1):
+            coords[(frame, f"p{n}")] = (float(raw["x"]), float(raw["y"]), float(raw["z"]))
+    return coords
+
+
+def load_calib(lot):
+    path = ROOT / "data" / lot / "calib.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def visible_cameras(calib_doc, frame, xyz):
+    if not calib_doc or xyz is None:
+        return set()
+    scene = frame[:3]
+    sc = calib_doc.get(scene)
+    if not sc:
+        return set()
+    W, H = sc["meta_info"]["image_size"]
+    p_velo = np.array([xyz[0], xyz[1], xyz[2], 1.0], dtype=float)
+    hits = set()
+    for cam, info in sc["calib"].items():
+        p_cam = np.linalg.inv(np.array(info["cam_to_velo"], dtype=float)) @ p_velo
+        if p_cam[2] <= 0.5:
+            continue
+        uv = np.array(info["cam_intrinsic"], dtype=float) @ p_cam[:3]
+        u, v = uv[0] / uv[2], uv[1] / uv[2]
+        if 0.0 <= u < W and 0.0 <= v < H:
+            hits.add(cam)
+    return hits
+
+
 def main():
     qc_path = ROOT / "ket-qua" / "qc.csv"
     sug_path = ROOT / "local" / "qc_suggestions.csv"
@@ -26,10 +71,36 @@ def main():
     with sug_path.open(newline="", encoding="utf-8-sig") as f:
         sug_map = {(r["lot"], r["frame"], r["box_id"]): r for r in csv.DictReader(f)}
 
+    lot_coords = {}
+    lot_calibs = {}
+    thumbs_dir = ROOT / "local" / "qc_thumbs"
+
     items = []
     for idx, r in enumerate(qc_rows):
         key = (r["lot"], r["frame"], r["box_id"])
         s = sug_map.get(key, {})
+        thumb = ""
+        cams = []
+        if is_pending_row(r):
+            lot = r["lot"]
+            frame = r["frame"]
+            box_id = r["box_id"]
+            if lot not in lot_coords:
+                lot_coords[lot] = load_box_coords(lot)
+                lot_calibs[lot] = load_calib(lot)
+            thumb_file = thumbs_dir / f"{lot}_{frame}_{box_id}.png"
+            if thumb_file.is_file():
+                thumb = f"qc_thumbs/{lot}_{frame}_{box_id}.png"
+            cam_dir = ROOT / "data" / lot / "cameras" / frame
+            if cam_dir.is_dir():
+                hits = visible_cameras(lot_calibs[lot], frame, lot_coords[lot].get((frame, box_id)))
+                for p in sorted(cam_dir.glob("*.jpg")):
+                    cams.append({
+                        "name": p.stem,
+                        "href": f"../data/{lot}/cameras/{frame}/{p.name}",
+                        "hit": p.stem in hits,
+                    })
+
         items.append({
             "idx": idx,
             "lot": r["lot"],
@@ -48,6 +119,8 @@ def main():
             "confidence": s.get("confidence", ""),
             "evidence": s.get("evidence", ""),
             "review_required": s.get("review_required", "Y"),
+            "thumb": thumb,
+            "cams": cams,
         })
 
     data_json = json.dumps(items, ensure_ascii=False)
@@ -83,6 +156,12 @@ def main():
   .kbd {{ display:inline-block; padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:#f1f5f9; font-family:monospace; font-size:12px; }}
   .btn-group {{ display:flex; flex-wrap:wrap; gap:4px; }}
   .btn-sm {{ height:30px; padding:0 8px; font-size:12px; }}
+  .media-cell {{ min-width:340px; }}
+  .thumb-img {{ display:block; width:340px; height:auto; border:1px solid var(--border); border-radius:6px; background:#fff; }}
+  .cam-links {{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }}
+  .cam-link {{ display:inline-block; padding:2px 7px; border:1px solid var(--border); border-radius:4px; background:#f8fafc; color:var(--text); font-size:12px; text-decoration:none; font-weight:500; }}
+  .cam-link:hover {{ border-color:var(--accent); color:var(--accent); }}
+  .cam-link.hit {{ background:#dbeafe; border-color:#93c5fd; color:#1e40af; font-weight:700; }}
 </style>
 </head>
 <body>
@@ -117,6 +196,7 @@ def main():
         <tr>
           <th>#</th><th>Lô / Phụ trách</th><th>Frame · Box · pp_id</th><th>Class</th>
           <th>Auto-QC Đề xuất (Tham khảo)</th><th>Số liệu hình học</th>
+          <th>BEV / Side LiDAR &amp; Camera</th>
           <th>Xác nhận người kiểm</th><th>Mức & Ghi chú</th>
         </tr>
       </thead>
@@ -192,6 +272,11 @@ function render() {{
     const btns = codes.map(c => `<button class="btn-sm ${{c==='OK'?'ok':'err'}} ${{r.code===c?'active':''}}" onclick="event.stopPropagation();setVerdict(${{i}},'${{c}}')">${{c}}</button>`).join('');
     const lvls = r.code && r.code !== 'OK' ? ['nhe','chinh','nang'].map(l => `<button class="btn-sm ${{r.level===l?'active':''}}" onclick="event.stopPropagation();setLevel(${{i}},'${{l}}')">${{l}}</button>`).join('') : '';
 
+    const mediaHtml = (r.thumb || (r.cams && r.cams.length))
+      ? `${{r.thumb ? `<a href="${{r.thumb}}" target="_blank" title="Mở ảnh BEV + Side"><img class="thumb-img" src="${{r.thumb}}" loading="lazy" alt="${{r.lot}} ${{r.frame}} ${{r.box_id}}"></a>` : ''}}`
+        + `${{r.cams && r.cams.length ? `<div class="cam-links">${{r.cams.map(c => `<a class="cam-link ${{c.hit ? 'hit' : ''}}" href="${{c.href}}" target="_blank">${{c.hit ? '★ ' : ''}}${{c.name}}</a>`).join('')}}</div>` : ''}}`
+      : '<span style="color:var(--muted);font-size:12px;">—</span>';
+
     tr.innerHTML = `
       <td>${{i+1}}</td>
       <td><b>${{r.lot}}</b><br><span style="color:var(--muted);font-size:12px;">${{r.assignee}}</span></td>
@@ -199,6 +284,7 @@ function render() {{
       <td>${{r.class}}</td>
       <td><b>${{r.suggested_code}}</b> ${{r.suggested_level}}<br><span style="font-size:12px;color:var(--muted);">conf=${{r.confidence}}</span></td>
       <td class="ev">${{r.evidence}}</td>
+      <td class="media-cell">${{mediaHtml}}</td>
       <td><div class="btn-group">${{btns}}</div><div style="font-size:12px;margin-top:4px;">Reviewer: <b>${{r.reviewer || '-'}}</b></div></td>
       <td><div class="btn-group">${{lvls}}</div><input style="height:30px;margin-top:4px;width:180px;font-size:12px;" value="${{(r.note||'').replace(/"/g,'&quot;')}}" onchange="setNote(${{i}},this.value)" placeholder="Ghi chú..."></td>
     `;

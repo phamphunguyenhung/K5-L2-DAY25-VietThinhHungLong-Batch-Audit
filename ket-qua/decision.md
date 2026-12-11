@@ -12,7 +12,7 @@
 | `lo2` | 114 | `L-NONE` | Không | Car `l=4,386 m`, `cov=0,894` | Giữ nguyên | 10/10 (5 OK, 3 E6, 2 E3) | **Release** |
 | `lo3` | 183 | `L-NONE` | Không | Car `base_err=+0,049 m`, `cov=0,857` | Giữ nguyên | 11/11 (4 OK, 4 E6, 2 E3, 1 E7) | **Release** |
 | `lo4` | 170 | `L-SIZE` (Car) | `scale Car 1,1764706` (giữ đáy) | `0/135` B4.3, `l=3,540 m`, `cov=0,336` | `87/135 (64,4%)` B4.3, `l=4,165 m`, `cov=0,895` | 0/9 | **Hold** (`quy trình`: đã sửa đạt, chờ QC) |
-| `lo5` | 182 | `L-NONE` | Không | Car `l=4,116 m`, `base_err=+0,143 m` | Giữ nguyên | 11/11 (5 OK, 2 E6, 2 E2, 1 E3) | **Release** |
+| `lo5` | 182 | `L-NONE` | Không | Car `l=4,116 m`, `base_err=+0,143 m` | Giữ nguyên | 11/11 (6 OK, 2 E6, 2 E2, 1 E3) | **Release** |
 | `lo6` | 192 | `L-Z` (all) | `dz = -0,60 m` | `base_err=+0,518 m`, E2 `77,8%` | `base_err=-0,082 m`, E2 `35,0%` | 0/8 | **Hold** (`quy trình`: đã sửa đạt, chờ QC) |
 
 ## 2. Lý do từng quyết định

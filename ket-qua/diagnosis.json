@@ -53,7 +53,7 @@
       "type": "L-NONE",
       "scope": "",
       "fix": {},
-      "evidence": "182 box (Car n=123). Car l=4.116m (69.1% trong B4.3), base_err +0.143m, coverage 0.842. Soi 2 box + QC 11/11 mẫu (P4): 5 OK, 2 E6 nặng, 2 E2 chính, 1 E3 chính. Không có lỗi cả lô.",
+      "evidence": "182 box (Car n=123). Car l=4.116m (69.1% trong B4.3), base_err +0.143m, coverage 0.842. Soi 2 box + QC 11/11 mẫu (P4): 6 OK, 2 E6 nặng, 2 E2 chính, 1 E3 chính. Không có lỗi cả lô.",
       "verdict": "Release",
       "opened": 2,
       "final_file": ""

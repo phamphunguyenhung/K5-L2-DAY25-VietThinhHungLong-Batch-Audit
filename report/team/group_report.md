@@ -13,7 +13,7 @@
 | `lo2` | 114 | `L-NONE` | Không | Car `l=4,386 m`, `cov=0,894` | 10/10 (`P1`: 5 OK, 3 E6, 2 E3) | **Release** |
 | `lo3` | 183 | `L-NONE` (cờ `L-Z` Ped `n=7` là nhiễu) | Không | `base_err` Ped `+0,005 m` | 11/11 (`P1`: 4 OK, 4 E6, 2 E3, 1 E7) | **Release** |
 | `lo4` | 170 | **`L-SIZE` (Car)** | `scale Car 1,1764706` (`--keep-base`) | Bảng 4.3: `0/135 → 87/135 (64,4%)`; `cov: 0,336 → 0,895` | 0/9 (chờ CVAT) | **Hold** (`quy trình`) |
-| `lo5` | 182 | `L-NONE` | Không | Car `l=4,116 m`, `cov=0,842` | 11/11 (`P4`: 5 OK, 2 E6, 2 E2, 1 E3) | **Release** |
+| `lo5` | 182 | `L-NONE` | Không | Car `l=4,116 m`, `cov=0,842` | 11/11 (`P4`: 6 OK, 2 E6, 2 E2, 1 E3) | **Release** |
 | `lo6` | 192 | **`L-Z` (all)** | `dz = -0,60 m` | `base_err` Car `+0,518 → -0,082 m`; E2 `77,8% → 35,0%` | 0/8 (chờ CVAT) | **Hold** (`quy trình`) |
 
 ## 2. Dẫn chứng trong thư mục bài nộp (`ket-qua/`)
