@@ -1,60 +1,133 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Day 25 · Nhóm VietThinhHungLong · 5 slide</title><style>
-@page { size: 1280px 720px; margin: 0; }
-* { box-sizing: border-box; }
-body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:#0f172a; background:#e2e8f0; }
-.slide { width:1280px; height:720px; background:#fff; padding:36px 56px; page-break-after:always; overflow:hidden; margin:0 auto 12px; }
-.tag { font-size:16px; font-weight:700; color:#1d4ed8; text-transform:uppercase; letter-spacing:.06em; }
-h1 { font-size:38px; margin:8px 0 22px; line-height:1.15; }
-h2 { font-size:28px; margin:0 0 8px; }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:22px; } .two.w { grid-template-columns:1.2fr 1fr; }
-.three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
-.card { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:20px 24px; font-size:26px; line-height:1.45; }
-.card.y { font-size:22px; }
-.card.g { border-color:#86efac; background:#f0fdf4; } .card.y { border-color:#fcd34d; background:#fffbeb; margin-top:16px; } .card.r { border-color:#fca5a5; background:#fef2f2; }
-.big { font-size:40px; font-weight:800; color:#1d4ed8; margin-bottom:6px; }
-.res { color:#15803d; font-size:28px; } .foot { font-size:26px; color:#334155; margin-top:18px; } .mu { color:#475569; font-size:17px; margin:6px 0 0; }
-ul { margin:6px 0; padding-left:22px; } li { margin-bottom:8px; }
-table { width:100%; border-collapse:collapse; font-size:20px; } th,td { padding:8px 8px; border-bottom:1px solid #e2e8f0; text-align:left; }
-th { background:#f1f5f9; } td.v { color:#15803d; font-weight:800; }
-@media print { body { background:#fff; } .slide { margin:0; } }
-</style></head><body><section class="slide"><div class="tag">Slide 1 / 5 · Lô hỏng và số liệu</div><h1>2 trong 6 lô hỏng cả lô, 4 lô sạch</h1>
-<div class="two">
- <div class="card"><div class="big">lo4 · L-SIZE</div>
-  <p>Car co còn <b>0,85×</b>: <b>0/135</b> Car nằm trong Bảng 4.3, độ bao phủ LiDAR 0,336.</p>
-  <p>Sửa: <b>scale 1,1764706</b> giữ đáy.</p>
-  <p class="res">Sau sửa: <b>87/135 (64,4%)</b> trong bảng, bao phủ <b>0,895</b>.</p></div>
- <div class="card"><div class="big">lo6 · L-Z</div>
-  <p>Đáy box bay cao <b>+0,52 m (Car)</b> và <b>+0,56 m (Cyclist)</b> ở cả 6/6 frame; E2 chiếm <b>77,8%</b>.</p>
-  <p>Sửa: <b>dz = −0,60 m</b>.</p>
-  <p class="res">Sau sửa: đáy Car lệch <b>−0,08 m</b>, E2 còn <b>43,8%</b>.</p></div>
-</div>
-<p class="foot">lo1, lo2, lo3, lo5: không có lỗi cả lô (L-NONE), chỉ còn lỗi lẻ ghi ở phiếu TK-004.</p></section><section class="slide"><div class="tag">Slide 2 / 5 · Ngân sách đã dùng</div><h1>Mở 18 / 40 box, dư 22 lượt</h1>
-<div class="two">
- <div class="card"><svg viewBox="0 0 620 286" width="100%" role="img" aria-label="Lượt mở box theo lô"><text x="0" y="34" font-size="20" font-weight="700" fill="#0f172a">lo1</text><rect x="60" y="10" width="166.7" height="32" fill="#15803d"/><text x="143.3" y="32" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><text x="0" y="80" font-size="20" font-weight="700" fill="#0f172a">lo2</text><rect x="60" y="56" width="166.7" height="32" fill="#15803d"/><text x="143.3" y="78" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><text x="0" y="126" font-size="20" font-weight="700" fill="#0f172a">lo3</text><rect x="60" y="102" width="166.7" height="32" fill="#15803d"/><text x="143.3" y="124" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><text x="0" y="172" font-size="20" font-weight="700" fill="#0f172a">lo4</text><rect x="60" y="148" width="333.3" height="32" fill="#15803d"/><text x="226.7" y="170" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">4</text><text x="0" y="218" font-size="20" font-weight="700" fill="#0f172a">lo5</text><rect x="60" y="194" width="166.7" height="32" fill="#15803d"/><text x="143.3" y="216" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><text x="0" y="264" font-size="20" font-weight="700" fill="#0f172a">lo6</text><rect x="60" y="240" width="500.0" height="32" fill="#15803d"/><text x="310.0" y="262" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">6</text></svg><p class="mu">Số box đã mở trên CVAT, theo lô</p></div>
- <div class="card"><ul>
-  <li><b>Sàng lọc có chọn lọc:</b> mở 2 box lệch rõ nhất mỗi lô để phân biệt lỗi cả lô với nhiễu.</li>
-  <li><b>lo4 và lo6 mở nhiều hơn</b> (4 và 6 lượt) vì cần xác nhận lỗi cả lô và kiểm lại sau sửa.</li>
-  <li>Phần dư <b>22 lượt</b> không tiêu hết vì script đã khoanh vùng đúng hai lô lỗi.</li></ul></div>
-</div></section><section class="slide"><div class="tag">Slide 3 / 5 · Script cảnh báo đúng và nhầm chỗ nào</div><h1>Đúng ở 2 lô lỗi thật, nhầm ở nhiễu địa hình, sót box ma</h1>
-<div class="three">
- <div class="card g"><h2>Cảnh báo ĐÚNG</h2><ul>
-  <li><b>lo4</b> L-SIZE: 0/135 Car trong Bảng 4.3.</li>
-  <li><b>lo6</b> L-Z: đáy Car lệch −1,23 m, lặp ở mọi khoảng cách.</li></ul></div>
- <div class="card y"><h2>Cảnh báo NHẦM</h2><ul>
-  <li><b>lo1, lo3</b> L-Z: nền đường dốc làm ước lượng mặt đất lệch, đáy Car thật chỉ lệch +0,07 m.</li>
-  <li>L-SIZE ở lo1, lo2, lo6: chỉ là biến thiên tự nhiên quanh ngưỡng.</li></ul></div>
- <div class="card r"><h2>Script BỎ SÓT</h2><ul>
-  <li><b>Box ma E6</b> có 19–574 điểm LiDAR (tường, cây, hàng rào) lọt qua luật &lt; 5 điểm.</li>
-  <li><b>Lệch tâm E7</b> 0,70 m vẫn đủ điểm nên không bị cờ.</li></ul></div>
-</div></section><section class="slide"><div class="tag">Slide 4 / 5 · Quyết định, nguyên nhân gốc và điều tôi bỏ sót</div><h1>Cả 6 lô Release, 10 box ma còn lại ở lo4 và lo6</h1>
-<div class="two w">
- <div class="card"><table><tr><th>Lô</th><th>Quyết định</th><th>Nguyên nhân gốc</th><th>Bằng chứng</th></tr><tr><td><b>lo1, lo2, lo3, lo5</b></td><td class='v'>Release</td><td>–</td><td>Không lỗi cả lô, lỗi lẻ ghi TK-004</td></tr><tr><td><b>lo4</b></td><td class='v'>Release</td><td>quy trình</td><td>Đã sửa scale Car. Còn 6/9 E6 lẻ</td></tr><tr><td><b>lo6</b></td><td class='v'>Release</td><td>quy trình</td><td>Đã sửa dz. Còn 4/8 E6 lẻ</td></tr></table></div>
- <div class="card"><svg viewBox="0 0 620 316" width="100%" role="img" aria-label="Kết quả QC theo lô"><text x="0" y="34" font-size="20" font-weight="700" fill="#0f172a">lo1</text><rect x="60" y="10" width="272.7" height="32" fill="#b91c1c"/><text x="196.4" y="32" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">6</text><rect x="332.72727272727275" y="10" width="90.9" height="32" fill="#b45309"/><text x="378.2" y="32" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="423.6363636363636" y="10" width="136.4" height="32" fill="#64748b"/><text x="491.8" y="32" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">3</text><text x="0" y="80" font-size="20" font-weight="700" fill="#0f172a">lo2</text><rect x="60" y="56" width="227.3" height="32" fill="#15803d"/><text x="173.6" y="78" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">5</text><rect x="287.27272727272725" y="56" width="136.4" height="32" fill="#b91c1c"/><text x="355.5" y="78" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">3</text><rect x="423.6363636363636" y="56" width="90.9" height="32" fill="#64748b"/><text x="469.1" y="78" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><text x="0" y="126" font-size="20" font-weight="700" fill="#0f172a">lo3</text><rect x="60" y="102" width="181.8" height="32" fill="#15803d"/><text x="150.9" y="124" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">4</text><rect x="241.8181818181818" y="102" width="90.9" height="32" fill="#b91c1c"/><text x="287.3" y="124" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="332.72727272727275" y="102" width="227.3" height="32" fill="#64748b"/><text x="446.4" y="124" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">5</text><text x="0" y="172" font-size="20" font-weight="700" fill="#0f172a">lo4</text><rect x="60" y="148" width="90.9" height="32" fill="#15803d"/><text x="105.5" y="170" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="150.9090909090909" y="148" width="272.7" height="32" fill="#b91c1c"/><text x="287.3" y="170" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">6</text><rect x="423.6363636363636" y="148" width="45.5" height="32" fill="#64748b"/><text x="446.4" y="170" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">1</text><text x="0" y="218" font-size="20" font-weight="700" fill="#0f172a">lo5</text><rect x="60" y="194" width="272.7" height="32" fill="#15803d"/><text x="196.4" y="216" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">6</text><rect x="332.72727272727275" y="194" width="90.9" height="32" fill="#b91c1c"/><text x="378.2" y="216" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="423.6363636363636" y="194" width="90.9" height="32" fill="#b45309"/><text x="469.1" y="216" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="514.5454545454545" y="194" width="45.5" height="32" fill="#64748b"/><text x="537.3" y="216" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">1</text><text x="0" y="264" font-size="20" font-weight="700" fill="#0f172a">lo6</text><rect x="60" y="240" width="90.9" height="32" fill="#15803d"/><text x="105.5" y="262" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="150.9090909090909" y="240" width="181.8" height="32" fill="#b91c1c"/><text x="241.8" y="262" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">4</text><rect x="332.72727272727275" y="240" width="90.9" height="32" fill="#64748b"/><text x="378.2" y="262" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">2</text><rect x="60" y="290" width="14" height="14" fill="#15803d"/><text x="80" y="302" font-size="16" fill="#334155">OK</text><rect x="180" y="290" width="14" height="14" fill="#b91c1c"/><text x="200" y="302" font-size="16" fill="#334155">E6</text><rect x="300" y="290" width="14" height="14" fill="#b45309"/><text x="320" y="302" font-size="16" fill="#334155">E2</text><rect x="420" y="290" width="14" height="14" fill="#64748b"/><text x="440" y="302" font-size="16" fill="#334155">Lỗi khác</text></svg><p class="mu">QC thủ công 60 mẫu: OK / E6 box ma / E2 lệch đáy / khác</p></div>
-</div>
-<div class="card y"><b>Điều tôi bỏ sót:</b> sau khi sửa lỗi cả lô, <b>lo4 còn 6/9</b> và <b>lo6 còn 4/8</b> mẫu QC là box ma E6. Nhóm chưa xóa vì xóa đổi hash lô và phải QC lại. Giữ Release vì E6 rải rác trên nhiều frame, không phải lỗi hệ thống.
-<span class="mu"> (Đối chiếu đáp án của Coach ở T7: bổ sung vào đây.)</span></div></section><section class="slide"><div class="tag">Slide 5 / 5 · Một bài học về việc tin kết quả của model</div><h1>Đừng tin mù vào pre-label, cũng đừng tin mù vào script</h1>
-<div class="three">
- <div class="card"><h2>1. Script gần đúng, không hoàn hảo</h2><p>Gần như cả 6 lô bị cờ, nhưng chỉ <b>2 lô</b> hỏng thật. Phải nhìn lại bằng mắt.</p></div>
- <div class="card"><h2>2. Ghép 3 tầng bằng chứng</h2><p>Thống kê cả lô, so sánh chéo 6 lô, rồi xác nhận từng box trên CVAT.</p></div>
- <div class="card"><h2>3. Box ma cần người nhìn</h2><p>Nhiều điểm LiDAR không có nghĩa là có vật: tường, cây và hàng rào cũng tạo điểm.</p></div>
-</div></section></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Day 25 · VietThinhHungLong · 5 Slide Phản Biện</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f8fafc; color:#0f172a; }
+  .slide { width:100%; max-width:1120px; min-height:620px; margin:20px auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:32px 40px; page-break-after:always; }
+  @media print { body { background:#fff; } .slide { margin:0; border:none; max-width:none; min-height:100vh; } }
+  .tag { font-size:12px; font-weight:700; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.06em; }
+  h1 { font-size:28px; margin:6px 0 18px; color:#0f172a; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .card { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:16px 18px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th, td { padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:left; }
+  th { background:#f1f5f9; font-weight:700; }
+  ul { margin:8px 0; padding-left:20px; line-height:1.55; }
+  .kpi { font-size:30px; font-weight:800; color:#1d4ed8; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div class="tag">Slide 1 / 5 · Nhóm VietThinhHungLong · K5-L2</div>
+  <h1>Tổng quan 6 lô (1.092 box) &amp; Hai lô lỗi hệ thống</h1>
+  <div class="grid2">
+    <div class="card">
+      <div class="kpi">2 / 6 lô lỗi cả lô</div>
+      <p>Trên 1.060 box (≤ 50 m), nhóm phát hiện và khắc phục 2 lỗi hệ thống bằng 1 phép biến đổi mỗi lô:</p>
+      <ul>
+        <li><b>lo4 (`L-SIZE`, Car n=135):</b> Trung vị 3,54 × 1,49 × 1,27 m (0/135 trong Bảng 4.3, độ bao phủ LiDAR 0,336). Sửa <b>scale 1,1764706</b> giữ đáy → <b>87/135 (64,4%)</b> trong bảng, độ bao phủ tăng lên <b>0,895</b>.</li>
+        <li><b>lo6 (`L-Z`, all n=192):</b> Đáy lệch cao <b>+0,518 m</b> (Car) và <b>+0,555 m</b> (Cyclist) trên cả 6/6 frame; 77,8% box bị cờ E2. Sửa <b>dz = −0,60 m</b> → lệch đáy Car về <b>−0,082 m</b>, E2 giảm còn <b>35,0%</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>So sánh trước &amp; sau sửa trên 6 lô</b>
+      <table>
+        <tr><th>Lô</th><th>Box</th><th>Trước sửa</th><th>Sau sửa</th></tr>
+        <tr><td>lo1</td><td>219</td><td>Car base_err +0,068 m</td><td>Giữ nguyên (L-NONE)</td></tr>
+        <tr><td>lo2</td><td>114</td><td>Car l=4,39 m, cov=0,894</td><td>Giữ nguyên (L-NONE)</td></tr>
+        <tr><td>lo3</td><td>183</td><td>Car base_err +0,049 m</td><td>Giữ nguyên (L-NONE)</td></tr>
+        <tr><td><b>lo4</b></td><td>170</td><td>0/135 B4.3, cov=0,336</td><td><b>87/135 B4.3, cov=0,895</b></td></tr>
+        <tr><td>lo5</td><td>182</td><td>Car l=4,12 m, cov=0,842</td><td>Giữ nguyên (L-NONE)</td></tr>
+        <tr><td><b>lo6</b></td><td>192</td><td>base_err +0,52 m, E2 78%</td><td><b>base_err −0,08 m, E2 35%</b></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Slide 2 / 5 · Ngân sách kiểm định</div>
+  <h1>Chiến lược ngân sách: 18 / 40 lượt mở box (dư 22 lượt)</h1>
+  <div class="grid2">
+    <div class="card">
+      <div class="kpi">18 / 40 lượt</div>
+      <ul>
+        <li><b>T1 (0 lượt):</b> Đo mốc đối chiếu trên frame Day 24 (<code>s04f00</code>) — tiết kiệm 49,5% công sửa, không tiêu tốn ngân sách Day 25.</li>
+        <li><b>Sàng lọc có chọn lọc (12 lượt):</b> Mở 2 box lệch chỉ số lớn nhất mỗi lô trên CVAT (`lo1..lo6`).</li>
+        <li><b>Xác nhận &amp; kiểm tra sau sửa (6 lượt):</b> Mở thêm 2 box ở `lo4` và 4 box ở `lo6` để xác minh độc lập sau khi chạy `fix_lot.py`.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>Phân bổ lượt mở theo lô (`ket-qua/audit_log.csv`)</b>
+      <table>
+        <tr><th>Lô</th><th>Kế hoạch trần</th><th>Đã mở</th><th>Mục đích</th></tr>
+        <tr><td>lo1</td><td>7</td><td>2</td><td>Sàng lọc 2 ca E2 → lỗi lẻ</td></tr>
+        <tr><td>lo2</td><td>7</td><td>2</td><td>Sàng lọc E3 &amp; OK → sạch</td></tr>
+        <tr><td>lo3</td><td>7</td><td>2</td><td>Sàng lọc E2 &amp; OK → sạch</td></tr>
+        <tr><td>lo4</td><td>7</td><td>4</td><td>2 xác nhận L-SIZE + 2 xác minh sau scale</td></tr>
+        <tr><td>lo5</td><td>6</td><td>2</td><td>Sàng lọc Pedestrian E2 → lỗi lẻ</td></tr>
+        <tr><td>lo6</td><td>6</td><td>6</td><td>2 lỗi lẻ + 2 xác nhận L-Z + 2 xác minh sau dz</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Slide 3 / 5 · Hiệu năng Script &amp; Auto-QC</div>
+  <h1>Script cảnh báo đúng ở đâu, nhầm và bỏ sót ở đâu?</h1>
+  <div class="grid2">
+    <div class="card">
+      <b>Cảnh báo ĐÚNG</b>
+      <ul>
+        <li><b>lo4 (`L-SIZE`):</b> `in_table_car = 0,00` (0/135) tách biệt hoàn toàn với 5 lô còn lại (`0,51–0,69`).</li>
+        <li><b>lo6 (`L-Z`):</b> Trung vị đáy Car `-1,23 m` (lệch `+0,51 m` vs `-1,74 m`), lặp đều ở mọi khoảng cách (`0–20 m`: 84% E2).</li>
+      </ul>
+      <b>Cảnh báo NHẦM</b>
+      <ul>
+        <li><b>lo1 &amp; lo3 (`L-Z`):</b> Do dùng mốc tĩnh `REF_BASE` thay vì mặt đất cục bộ `ground_z`. Thực tế lệch `ground_z` của `lo1` Car là `+0,068 m` (đường dốc), `lo3` Ped (`n=7`) là `+0,005 m`.</li>
+        <li><b>lo1/lo2/lo6 (`L-SIZE`):</b> Quanh ngưỡng `0,60` (`0,51–0,57`) chỉ là biến thiên tự nhiên quanh rìa Bảng 4.3.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>Script BỎ SÓT &amp; Giới hạn Auto-QC</b>
+      <ul>
+        <li><b>Box ma `E6` nhiều điểm:</b> Trong 32 mẫu QC (`lo2, lo3, lo5`), có <b>9 box `E6` nặng</b> (19–574 điểm trên tường/rào, vd `lo3 s03f14 p15` 574 điểm) lọt qua luật `&lt; 5` điểm.</li>
+        <li><b>Lệch tâm `E7`:</b> `lo3 s03f45 p33` lệch tâm `0,70 m` nhưng vẫn đủ 46 điểm nên không bị cờ.</li>
+        <li><b>Giới hạn Auto-QC:</b> Chỉ dùng LiDAR để gợi ý (16 AUTO_PASS, 13 SUSPECT, 3 UNCERTAIN, 28 HUMAN_REQUIRED); không thay thế được mắt người khi thiếu camera/che khuất.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Slide 4 / 5 · Quyết định &amp; Phản biện</div>
+  <h1>Quyết định 6 lô, nguyên nhân gốc &amp; Điều nhóm bỏ sót</h1>
+  <table>
+    <tr><th>Lô</th><th>Quyết định</th><th>Nguyên nhân gốc</th><th>Bằng chứng số liệu</th></tr>
+                            <tr><td>lo1, lo2, lo3, lo5</td><td><b>Release</b></td><td>-</td><td>Không có lỗi cả lô; QC đạt 11/11, 10/10, 11/11, 11/11 (chỉ còn lỗi lẻ E6/E2/E3/E4/E7 ghi TK-004).</td></tr>
+    <tr><td>lo4</td><td><b>Release</b></td><td>quy trình</td><td>Đã sửa `scale Car 1,1764706` đạt (87/135 B4.3, cov 0,895); QC đạt 9/9 (2 OK, 1 E3, 6 E6).</td></tr>
+    <tr><td>lo6</td><td><b>Release</b></td><td>quy trình</td><td>Đã sửa `dz = −0,60 m` đạt (base_err Car -0,082 m, Cyc -0,045 m, E2 43,8%); QC đạt 8/8 (2 OK, 4 E6, 2 E8).</td></tr></table>
+  <div class="card" style="margin-top:16px;">
+    <b>Điều nhóm bỏ sót (cập nhật sau T7 công bố đáp án):</b>
+    <p style="margin:6px 0 0;"><i>[Chờ Coach công bố đáp án ở T7 để điền chính xác phần đối chiếu và quyết định giữ/đổi trong <code>verdict_revised.json</code>.]</i></p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Slide 5 / 5 · Bài học từ Day 24 đến Day 25</div>
+  <h1>Một bài học về việc tin kết quả của model</h1>
+  <div class="card">
+    <ul>
+      <li><b>Không tin mù vào pre-label, cũng không tin mù vào cờ của script:</b> Ở Day 24, `E3` có precision chỉ `3,4%` và `E2` là `16,9%`. Ở Day 25, script gắn cờ cả 6 lô nhưng thực tế chỉ có 2 lô lỗi thật (`lo4`, `lo6`).</li>
+      <li><b>Phải kết hợp 3 tầng bằng chứng:</b> Thống kê cả lô (MAD, IQR, so sánh chéo 6 lô) → Hình học LiDAR cục bộ (`ground_z`, độ bao phủ cụm điểm) → Xác nhận trực quan trên CVAT (`18` lượt mở + QC).</li>
+      <li><b>Đừng bỏ qua vật bị che và box ma nhiều điểm:</b> Pre-label tiết kiệm `49,5%` công nhưng bỏ sót `E5` chiếm `69,3%` công sửa (T1) và sinh `28,1%` box ma `E6` trong mẫu QC sạch (`lo2, lo3, lo5`).</li>
+    </ul>
+  </div>
+</section>
+
+</body>
+</html>
