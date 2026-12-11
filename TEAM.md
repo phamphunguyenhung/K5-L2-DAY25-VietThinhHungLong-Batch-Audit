@@ -4,46 +4,51 @@
 - Lớp: `K5-L2`
 - Fork Public: https://github.com/phamphunguyenhung/K5-L2-DAY25-VietThinhHungLong-BatchAudit
 
-Mỗi người có một mã vai `P1` … `P5`; dùng đúng mã này trong mọi nhật ký. `lo1` … `lo6` là 6 lô.
+## Tên gọi trong nhóm
 
-Bí danh dùng trong nhóm: **Viet**, **Thinh**, **NHung** (Phạm Phú Nguyễn Hưng), **Long**, **THung** (Trần Thành Hùng).
+- **Viet** = Nguyễn Xuân Việt
+- **Thinh** = Bùi Văn Thịnh
+- **NHung** = Phạm Phú Nguyễn Hưng
+- **Long** = Trần Nguyễn Phi Long
+- **THung** = Trần Thành Hùng
 
-## Thành viên
+Mã vai (P1–P5) dùng trong nhật ký và file: P1 THung, P2 Thinh, P3 Viet, P4 Long, P5 NHung.
 
-Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu cột này với tên tệp báo cáo cá nhân.
+Lô là 6 bộ dữ liệu cần kiểm tra: lo1, lo2, lo3, lo4, lo5, lo6. Task là 6 việc lớn của bài, đánh số Task 1 đến Task 6.
 
-| MSSV | Họ và tên | Mã vai | Phần việc |
-| --- | --- | --- | --- |
-| | Nguyễn Xuân Việt (Viet) | P3 | Phụ trách nhật ký: Task 5 báo cáo lỗi model và phiếu lỗi |
-| | Bùi Văn Thịnh (Thinh) | P2 | Phụ trách hướng dẫn: Task 2 kế hoạch kiểm định, Task 4 audit và sửa |
-| 2A202604062 | Phạm Phú Nguyễn Hưng (NHung) | P5 | Phụ trách script: Task 3; Phụ trách QC: Task 6; Git và tag milestone; giữ máy chung 6 lô |
-| 2A202604058 | Trần Nguyễn Phi Long (Long) | P4 | Task 1 chi phí baseline; thành viên thứ 5 (nhắc giờ, tên tệp, slide) |
-| 2A202603247 | Trần Thành Hùng (THung) | P1 | Kiểm tra lô và QC theo phân công của NHung |
+## Ai làm gì
 
-Viet và THung không dùng git CLI. Hai bạn nộp file qua GitHub web upload hoặc gửi file cho NHung commit.
+| Người | Việc chính | Việc phụ |
+| --- | --- | --- |
+| **Long** | Task 1: đo chi phí gán nhãn ban đầu (issue #1) | Nhắc giờ, tên file, slide |
+| **Thinh** | Task 2: kế hoạch kiểm định, push trước 15:00 (issue #2). Task 4: kiểm sâu và sửa lô (issue #4) | |
+| **NHung** | Task 3: viết script đo lô (issue #3). Task 6: chốt quyết định Release/Hold/Rework (issue #6). Git: tag và gộp PR (issue #8) | Giữ máy chung có đủ 6 lô |
+| **Viet** | Task 5: báo cáo lỗi model và phiếu lỗi (issue #5) | QC thủ công (issue #7) |
+| **THung** | QC thủ công trên CVAT (issue #7) | |
+| **Cả nhóm** | Báo cáo cá nhân và 1 slide mỗi người (issue #9) | |
 
-## Cách chia lô (đã chọn: dồn về một máy)
+QC thủ công (issue #7): Viet, THung, Long cùng kiểm các box mẫu. Mỗi người không kiểm box thuộc lô mình làm. NHung chỉ tổng hợp và chốt quyết định, không tự kiểm hết.
 
-- **NHung giữ máy chung**, có đủ 6 lô trên CVAT (`RULES.md` cho phép một máy chung giữ đủ 6 lô để chạy script và QC).
-- Cả nhóm làm việc trên máy chung của NHung, nên không chờ nhau qua các vòng và giảm số lần push.
-- **Lệch so với mẫu chính thức:** mẫu `TEAM.md` gốc yêu cầu mỗi lô qua 3 người khác nhau theo vòng 1–3 (xem bảng dưới, để tham chiếu). Nhóm chọn dồn lô về một máy để giảm chờ đợi. Điều này cần coach xác nhận trước khi khóa kết quả.
+## Làm việc ở đâu
 
-Bảng vòng theo mẫu chính thức (tham chiếu, không áp dụng):
+- **Máy chung:** NHung giữ CVAT có đủ 6 task (task 85–90). Cả nhóm làm trên máy này để không phải chờ nhau chuyển lô.
+- **Việc trên GitHub:** mỗi phần việc có một issue, có người phụ trách. Mỗi người có một PR cá nhân để thêm file `report/team/<bí danh>.md`.
+- **Viet và THung không dùng git dòng lệnh.** Hai bạn nộp file bằng GitHub web upload, hoặc gửi file cho NHung commit.
 
-| Vòng | P1 | P2 | P3 | P4 | P5 |
-| --- | --- | --- | --- | --- | --- |
-| 1 · Đọc báo cáo script | lo1, lo2 | lo3 | lo4 | lo5 | lo6 |
-| 2 · Mở box và sửa | lo6 | lo1, lo2 | lo3 | lo4 | lo5 |
-| 3 · Xác minh sau sửa | lo5 | lo6 | lo1, lo2 | lo3 | lo4 |
+## Quy tắc làm việc
 
-## Vai trò
+1. Làm xong phần việc của mình thì comment vào issue: đã làm gì, còn gì, cần ai giúp.
+2. Chỉ ghi số liệu đo thật. Không ước lượng và không bịa lỗi cho đủ số.
+3. Mỗi lần mở box để kiểm tra, ghi một dòng vào `ket-qua/audit_log.csv` với `opened=Y` và mã vai ở cột `reviewer`. Ngân sách chung là 40 lần mở box.
+4. Không commit file dữ liệu gốc (ảnh camera, LiDAR, BEV, calib, file `.enc`, mật khẩu).
+5. Các mốc: 15:00 push kế hoạch kiểm định (Task 2). 17:25 tag `lock-d25` (NHung làm).
 
-| Vai trò | Thành viên |
-| --- | --- |
-| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | Thinh (P2) |
-| Phụ trách script: `batch_checks.py`, `fix_lot.py` | NHung (P5) |
-| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | Viet (P3) |
-| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | NHung (P5) |
-| Thành viên thứ 5: nhắc giờ, tên tệp, slide | Long (P4) |
+## Lệch so với mẫu chính thức
 
-Mỗi người ghi một quyết định mình đã đổi sau khi mở box, đưa vào slide 4.
+Mẫu `TEAM.md` gốc của bài yêu cầu mỗi lô qua 3 người khác nhau theo vòng. Nhóm chọn dồn lô về máy chung để giảm chờ đợi. Điều này cần coach xác nhận trước khi khóa kết quả.
+
+## Trạng thái
+
+- [ ] Coach xác nhận cách chia lô
+- [ ] Mỗi người chấp nhận lời mời và mở PR cá nhân
+- [ ] Mỗi người comment tiến độ vào issue của mình
