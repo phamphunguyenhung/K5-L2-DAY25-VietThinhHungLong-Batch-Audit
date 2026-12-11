@@ -124,7 +124,85 @@ def batch_rule_base(lot, ctx):
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def _angle_gap_deg(a, b):
+    d = abs(a - b) % math.tau
+    return math.degrees(min(d, math.tau - d))
+
+
+def batch_rule_size(lot, ctx):
+    """Median length, width, height per class and the share of boxes inside Table 4.3.
+
+    A coherent scale change shows up as a low in-table share over many boxes, not one outlier.
+    Threshold 0.6 is a proposal and must match audit_plan.md before the final run.
+    """
+    evidence, flag = {}, False
+    names = ("length", "width", "height")
+    for cls, dims in SIZES.items():
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < 5:
+            continue
+        for k, name in zip("lwh", names):
+            evidence[f"median_{name}_{cls.lower()}"] = round(statistics.median(b[k] for b in group), 3)
+        inside = sum(all(lo <= b[k] <= hi for k, (lo, hi) in zip("lwh", dims)) for b in group) / len(group)
+        evidence[f"in_table_{cls.lower()}"] = round(inside, 2)
+        evidence[f"n_{cls.lower()}"] = len(group)
+        flag = flag or inside < 0.6
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_yaw(lot, ctx):
+    """Share of Cyclists whose yaw differs by more than 135 degrees from the nearest Car within 8 m.
+
+    Only a signal: it needs at least two real camera confirmations before any heading claim.
+    Opposite-direction riders are real, so a high share is a reason to look, not proof.
+    """
+    gaps = []
+    for cyc in lot:
+        if cyc["label"] != "Cyclist":
+            continue
+        cars = [o for o in ctx.neighbors(cyc, 8.0) if o["label"] == "Car"]
+        if cars:
+            near = min(cars, key=lambda o: math.hypot(o["x"] - cyc["x"], o["y"] - cyc["y"]))
+            gaps.append(_angle_gap_deg(cyc["yaw"], near["yaw"]))
+    n = len(gaps)
+    rate = sum(g > 135 for g in gaps) / n if n else 0.0
+    flag = n >= 5 and rate >= 0.5
+    evidence = {"n_pairs": n, "share_gt_135": round(rate, 2)}
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_xy(lot, ctx):
+    """Median of (point median - box centre) over boxes with at least 20 points inside.
+
+    This is a signed signal only. Partial visibility and sparse returns bias it, so it never
+    counts as proven translation on its own.
+    """
+    dx, dy = [], []
+    for b in lot:
+        pts = ctx.points_in(b)
+        if len(pts) < 20:
+            continue
+        dx.append(float(np.median(pts[:, 0])) - b["x"])
+        dy.append(float(np.median(pts[:, 1])) - b["y"])
+    n = len(dx)
+    if n < 10:
+        return {"flag": False, "type": "L-NONE", "evidence": {"n_boxes": n}}
+    mx, my = round(float(np.median(dx)), 3), round(float(np.median(dy)), 3)
+    flag = max(abs(mx), abs(my)) > 0.3
+    evidence = {"n_boxes": n, "median_dx": mx, "median_dy": my}
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def print_e_rates(table, flags):
+    """Share of boxes that received each E code, per lot and class. Denominator is the class count in the lot."""
+    totals = {(row[0], row[1]): row[2] for row in table}
+    counts = {}
+    for lot_name, _frame, _box_id, cls, code, _rule in flags:
+        counts[(lot_name, cls, code)] = counts.get((lot_name, cls, code), 0) + 1
+    print("lot | class | code | count/n | rate")
+    for (lot_name, cls, code), count in sorted(counts.items()):
+        n = totals[(lot_name, cls)]
+        print(f"{lot_name} | {cls} | {code} | {count}/{n} | {count / n:.2f}")
 
 
 def read_lot(path):
@@ -217,6 +295,7 @@ def main():
     print("lot | class | n | l | w | h | trong_bang_4_3 | base")
     for row in table:
         print(" | ".join(map(str, row)))
+    print_e_rates(table, flags)
     flagged = [f"{e['lot']}:{e['type']}" for e in report if e["flag"]]
     print(f"{len(flags)} cờ box, lô có cờ: {', '.join(flagged) or 'không'} -> {args.out}", file=sys.stderr)
 
