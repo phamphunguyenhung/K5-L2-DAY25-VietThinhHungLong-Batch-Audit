@@ -10,8 +10,8 @@ Mỗi người một dòng. Cột MSSV giữ nguyên để `labkit` đối chi�
 
 | MSSV | Họ và tên | Mã vai | Bí danh |
 | --- | --- | --- | --- |
-| CHƯA CÓ (Viet cung cấp) | Nguyễn Xuân Việt | P3 | Viet |
-| CHƯA CÓ (Thinh cung cấp) | Bùi Văn Thịnh | P2 | Thinh |
+| 2A202604045 | Nguyễn Xuân Việt | P3 | Viet |
+| 2A202604040 | Bùi Văn Thịnh | P2 | Thinh |
 | 2A202604062 | Phạm Phú Nguyễn Hưng | P5 | NHung |
 | 2A202604058 | Trần Nguyễn Phi Long | P4 | Long |
 | 2A202603247 | Trần Thành Hùng | P1 | THung |
