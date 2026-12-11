@@ -50,10 +50,15 @@ Chi tiết các box có lỗi. Số đo lấy từ point cloud của frame: "đi
 
 Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu:
 
-## Exit ticket
+## Exit ticket (BẢN DỰ THẢO — THung rà soát và xác nhận)
 
-1. Lỗi cả lô của lô khác lỗi một box thế nào? Nêu một mã `L-*` và một số đo đủ để người khác xác minh kết luận của bạn.
+1. **Lỗi cả lô của lô khác lỗi một box thế nào? Nêu một mã `L-*` và một số đo đủ để người khác xác minh kết luận của bạn.**
+   - Lỗi một box là sai lệch đơn lẻ trên từng vật thể (như các box ma `E6` hoặc lệch tâm `E7` `0,70 m` ở `lo3 s03f45 p33`), còn lỗi cả lô là sai lệch có hệ thống lặp trên cả một class hoặc toàn bộ lô.
+   - Ví dụ **`lo6` (`L-Z`)**: trung vị đáy box Car là `-1,230 m` (lệch `+0,518 m` so với mặt đường cục bộ, `91/128` box bị `E2`), khác hẳn `lo2` (`-1,753 m`) và `lo3` (`-1,719 m`).
 
-2. Sau một phép sửa, bằng chứng nào cho bạn giữ hay hoàn tác? Nêu một chỉ số trước và sau sửa, và cách xác minh trên box khác.
+2. **Sau một phép sửa, bằng chứng nào cho bạn giữ hay hoàn tác? Nêu một chỉ số trước và sau sửa, và cách xác minh trên box khác.**
+   - Giữ phép sửa khi chỉ số sau sửa trên `batch_report_sau_sua.json` cải thiện rõ rệt, không làm hỏng lớp khác, và mở lại ít nhất 2 box độc lập trên CVAT xác nhận khớp LiDAR/mặt đất.
+   - Ví dụ **`lo6` (`dz = -0,60 m`)**: độ lệch đáy Car giảm từ `+0,518 m` về `-0,082 m` (tỉ lệ `E2` từ `77,8%` xuống `35,0%`), xác minh lại trên `s03f57 p34` (chênh `+0,00 m`) và `s01f56 p6` (`+0,01 m`).
 
-3. Nếu lô sau sửa chỉ còn 7 box đủ điều kiện QC, nhóm chọn quyết định gì và ghi ở đâu?
+3. **Nếu lô sau sửa chỉ còn 7 box đủ điều kiện QC, nhóm chọn quyết định gì và ghi ở đâu?**
+   - Xem hết cả 7 box, chọn **`Hold`** (giữ nguyên đến `submit-d25`), và ghi trường **`"qc_shortfall"`** cùng **`"root_cause"`** vào **`ket-qua/diagnosis.json`** (và giải thích trong **`ket-qua/decision.md`**).

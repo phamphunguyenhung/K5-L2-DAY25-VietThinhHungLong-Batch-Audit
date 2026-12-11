@@ -1,0 +1,75 @@
+{
+  "group": "VietThinhHungLong",
+  "lots": {
+    "lo1": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "219 box (Car n=141). Car base_err cục bộ +0.068m, Cyclist +0.209m, Ped +0.125m; Car l=4.038m (57.4% trong B4.3). Cờ L-Z của script là nhiễu do nền đường dốc; soi 2 box E2 đều lỗi lẻ. Đang Hold do chưa hoàn thành 11 mẫu QC trên CVAT.",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "114 box (Car n=61). Car l=4.386m, base_err +0.079m, coverage 0.894; soi 2 box + QC 10/10 mẫu (P1): 5 OK, 2 E3 nhẹ, 3 E6 nặng (lỗi lẻ model). Không có lỗi cả lô.",
+      "verdict": "Release",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo3": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "183 box (Car n=138). Car base_err +0.049m, l=4.019m (60.9% trong B4.3), Ped n=7 base_err +0.005m (cờ L-Z của script là nhiễu). Soi 2 box + QC 11/11 mẫu (P1): 4 OK, 4 E6 nặng, 2 E3, 1 E7 (lỗi lẻ model, ghi TK-004).",
+      "verdict": "Release",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {
+        "scale_l": 1.1764706,
+        "scale_w": 1.1764706,
+        "scale_h": 1.1764706,
+        "keep_base": true
+      },
+      "evidence": "170 box (Car n=135). Trước sửa: 0/135 Car trong B4.3 (3.540x1.486x1.274m), coverage 0.336. Soi 2 box xác nhận + 2 box sau sửa scale 1.1764706: 87/135 (64.4%) trong B4.3, coverage tăng lên 0.895. Đang Hold chờ hoàn thành 9 mẫu QC trên lo4_fixed.json.",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 4,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "182 box (Car n=123). Car l=4.116m (69.1% trong B4.3), base_err +0.143m, coverage 0.842. Soi 2 box + QC 11/11 mẫu (P4): 5 OK, 2 E6 nặng, 2 E2 chính, 1 E3 chính. Không có lỗi cả lô.",
+      "verdict": "Release",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "all",
+      "fix": {
+        "dz": -0.6
+      },
+      "evidence": "192 box (Car n=128). Trước sửa: đáy lệch +0.518m (Car) và +0.555m (Cyclist) trên 6/6 frame, E2=77.8%. Soi 4 box + 2 box sau sửa dz=-0.60m: base_err về -0.082m (Car) và -0.045m (Cyclist), E2 giảm còn 35.0%. Đang Hold chờ hoàn thành 8 mẫu QC trên lo6_fixed.json.",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 6,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}

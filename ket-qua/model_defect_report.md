@@ -1,59 +1,43 @@
-# Báo cáo lỗi model · NHÁP (Viet, chờ xác nhận bằng CVAT)
+# Báo cáo lỗi model · Nhóm VietThinhHungLong
 
-Trạng thái: nháp từ số liệu. Mọi ticket đều ở mức "cần thêm bằng chứng" cho đến khi có người nhìn box trên CVAT.
+Nguồn số liệu: `scripts/model_tables.py` (1.060 box trong bán kính 50 m), `scripts/deep_audit.py`, `ket-qua/audit_log.csv` (18/40 lượt mở box), `ket-qua/fix_log.csv`, và `ket-qua/qc.csv` (32/60 mẫu QC đã xác nhận trên CVAT ở `lo2`, `lo3`, `lo5`).
 
-## 1. Bảng lớp × khoảng cách × lô (số box, số cờ E2, E3, E6)
+## 1. Bảng lớp × khoảng cách × lô (tổng hợp trước sửa và các điểm nổi bật)
 
-Nguồn: `scripts/model_tables.py` đọc `data/` và `ket-qua/flags.csv`. Bảng đầy đủ là đầu ra của lệnh đó. Dưới đây là các ô đáng chú ý.
+| Lô | Lớp | Khoảng cách | Số box | E2 | Tỉ lệ E2 | E3 | E6 (<5đ) | Nhận xét |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| lo1 | Car | 0–20 / 20–35 / 35–50 m | 43 / 60 / 38 | 11 / 24 / 15 | 0,26 / 0,40 / 0,39 | 0 / 1 / 0 | 3 / 7 / 2 | Nền đường dốc; lệch đáy cục bộ Car chỉ +0,07 m |
+| lo1 | Cyclist | 0–20 / 20–35 / 35–50 m | 23 / 34 / 12 | 17 / 16 / 2 | 0,74 / 0,47 / 0,17 | 0 / 0 / 0 | 0 / 3 / 1 | Cờ E2 cao ở cự ly gần (cần đối chiếu ground_z) |
+| lo2 | Car | 0–20 / 20–35 / 35–50 m | 24 / 18 / 19 | 2 / 4 / 1 | 0,08 / 0,22 / 0,05 | 0 / 0 / 1 | 0 / 0 / 0 | Kích thước Car ổn định (trung vị dài 4,39 m) |
+| lo2 | Cyclist | 0–20 / 20–35 / 35–50 m | 8 / 13 / 9 | 1 / 4 / 0 | 0,12 / 0,31 / 0,00 | 0 / 5 / 3 | 0 / 0 / 0 | 8/30 Cyclist ngắn/thấp nhẹ (rìa dưới B4.3) |
+| lo3 | Car | 0–20 / 20–35 / 35–50 m | 47 / 42 / 49 | 5 / 9 / 16 | 0,11 / 0,21 / 0,33 | 1 / 0 / 0 | 0 / 3 / 1 | E2 tăng nhẹ theo khoảng cách; E6 rải rác |
+| lo4 | Car | 0–20 / 20–35 / 35–50 m | 47 / 49 / 39 | 14 / 13 / 9 | 0,30 / 0,27 / 0,23 | **21 / 16 / 11** | 2 / 3 / 4 | **Lỗi cả lô L-SIZE**: 48/135 E3, 0/135 trong B4.3 |
+| lo5 | Car | 0–20 / 20–35 / 35–50 m | 40 / 40 / 43 | 11 / 13 / 12 | 0,28 / 0,33 / 0,28 | 0 / 0 / 0 | 1 / 8 / 1 | 8 box ít điểm ở 20–35 m |
+| lo6 | Car | 0–20 / 20–35 / 35–50 m | 51 / 46 / 31 | **43 / 28 / 20** | **0,84 / 0,61 / 0,65** | 0 / 0 / 0 | 2 / 2 / 4 | **Lỗi cả lô L-Z**: 91/128 Car bị E2 ở mọi khoảng cách |
+| lo6 | Cyclist | 0–20 / 20–35 / 35–50 m | 18 / 29 / 12 | **18 / 18 / 4** | **1,00 / 0,62 / 0,33** | 0 / 0 / 0 | 0 / 0 / 0 | **Lỗi cả lô L-Z**: 40/59 Cyclist bị E2 |
 
-| Lô | Lớp | Khoảng cách | Số box | E2 | Tỉ lệ E2 | E3 | E6 |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| lo6 | Car | 0–20 m | 51 | 43 | 0,84 | 0 | 2 |
-| lo6 | Car | 20–35 m | 46 | 28 | 0,61 | 0 | 2 |
-| lo6 | Car | 35–50 m | 31 | 20 | 0,65 | 0 | 4 |
-| lo6 | Cyclist | 0–20 m | 18 | 18 | 1,00 | 0 | 0 |
-| lo6 | Cyclist | 20–35 m | 29 | 18 | 0,62 | 0 | 0 |
-| lo4 | Car | 0–20 m | 47 | 14 | 0,30 | 21 | 2 |
-| lo4 | Car | 20–35 m | 49 | 13 | 0,27 | 16 | 3 |
-| lo4 | Car | 35–50 m | 39 | 9 | 0,23 | 11 | 4 |
-| lo1 | Cyclist | 0–20 m | 23 | 17 | 0,74 | 0 | 0 |
-| lo1 | Car | 20–35 m | 60 | 24 | 0,40 | 1 | 7 |
-| lo5 | Car | 20–35 m | 40 | 13 | 0,33 | 0 | 8 |
+## 2. Phân tách lỗi cả lô và lỗi lẻ của model
 
-Đọc bảng: lỗi E2 ở lo6 xuất hiện ở mọi khoảng cách, không chỉ gần xe. Lỗi E3 của lo4 cũng xuất hiện ở mọi khoảng cách. Đây là dấu hiệu lỗi cả lô, không phải lỗi lẻ.
+**Lỗi cả lô đã xác nhận và đã sửa:**
+1. **`lo6` — `L-Z` (đáy box bay cao +0,52 m đến +0,67 m):** xuất hiện đồng loạt ở cả 6/6 frame và mọi lớp (`Car` 91/128 E2, `Cyclist` 40/59 E2). Đã sửa bằng `dz = -0,60 m` (`ket-qua/lo6_fixed.json`), đưa độ lệch đáy Car về `-0,08 m` và tỉ lệ E2 giảm từ `77,8%` xuống `35,0%`. Xem [TK-001](tickets/TK-001.md).
+2. **`lo4` — `L-SIZE` (Car bị co ~0,85×):** `0/135` Car trong Bảng 4.3, trung vị `3,540 × 1,486 × 1,274 m`, độ bao phủ LiDAR chỉ `0,336`. Đã sửa bằng `scale Car 1,1764706` giữ đáy (`ket-qua/lo4_fixed.json`), đưa `87/135 (64,4%)` vào Bảng 4.3 và độ bao phủ lên `0,895`. Xem [TK-002](tickets/TK-002.md).
 
-## 2. Lỗi cả lô và lỗi lẻ
+**Lỗi lẻ của model (xuất hiện trên các lô sạch `lo2`, `lo3`, `lo5` và đã xác nhận qua 32 mẫu QC):**
+1. **Box ma (`E6`) có mật độ điểm LiDAR cao giả tạo (`TK-004`):** trong 32 mẫu QC đã kiểm ở `lo2, lo3, lo5`, phát hiện **9 box E6 nặng** (`lo2`: 3/10, `lo3`: 4/11, `lo5`: 2/11), nhiều box có 19–574 điểm (tường, hàng rào, cọc) nên lọt qua luật `< 5` điểm của script.
+2. **Lệch đáy cục bộ `E2` ở Cyclist gần xe (`TK-003`):** `lo1` (`17/23 = 0,74`) và `lo6` trước sửa (`18/18 = 1,00`). Cần đối chiếu thêm trên CVAT để tách lỗi thật và nhiễu ước lượng `ground_z` ở vùng rìa xe.
+3. **Lệch tâm `E7` và kích thước lẻ `E3`:** ghi nhận `lo3 s03f45 p33` (lệch tâm `0,70 m`), `lo5 s05f19 p9` (Car dài `3,27 m`).
 
-**Lỗi cả lô (nghi ngờ, chưa xác nhận):**
-- **L-Z / E2 ở lo6:** 91/128 box Car và 40/59 box Cyclist bị cờ E2. Tỉ lệ cao ở mọi khoảng cách. Xem ticket TK-001.
-- **L-SIZE ở lo4:** 48/135 box Car bị cờ E3. Trung vị dài 3,54 m, cao 1,27 m, dưới Bảng 4.3. Xem ticket TK-002.
+## 3. Đối chiếu với điểm yếu của nhóm ở Day 24
 
-**Lỗi lẻ hoặc chưa rõ:**
-- **Cyclist gần xe (0–20 m):** lo1 17/23, lo6 18/18 bị E2. Có thể là lỗi model, cũng có thể là cờ nhiễu. Xem TK-003.
+1. **Độ chính xác cờ `E3` và `E2` của script:** Ở Day 24, cờ `E3` có precision chỉ `3,4% (1/29)` và `E2` có precision `16,9%`. Sang Day 25, khi dùng thống kê cả lô kết hợp kiểm tra LiDAR trên `lo4`, `E3` bắt đúng lỗi co kích thước `48/135` Car; tuy nhiên với `lo1`/`lo3` (chỉ có E2 lẻ hoặc nền đường dốc), cờ `E2` vẫn gây báo động giả nếu không đối chiếu `ground_z`.
+2. **Bỏ sót box ma (`E6`) và lệch tâm (`E7`) khi có vật cản:** Ở Day 24, `E6` có recall `0% (0/11)` trên script đơn giản. Ở Day 25, thực tế QC trên `lo2, lo3, lo5` cho thấy `9/32 (28,1%)` mẫu QC là box ma `E6` (nhiều box có > 30 điểm như `lo3 s03f14 p15` 574 điểm) và `1` box `E7` (`lo3 s03f45 p33` lệch `0,70 m`) bị script bỏ sót.
+3. **Bỏ sót vật bị che / Pedestrian (`E5`):** Ngay ở mốc T1 (`s04f00`), model bỏ sót `6/20` vật thật (`4 Pedestrian`, `2 Car`), chiếm `69,3%` tổng công sửa.
 
-## 3. So với điểm yếu của Day 24
+## 4. Nguyên nhân gốc và đề nghị cho đội model
 
-Số của Day 24 lấy từ `day24/ket-qua/script_report.md` và `day24/ket-qua/bai_hoc_vong1.md`.
-
-1. **Cờ E3 của script ở Day 24 có precision 3,4%** (1/29). Ở Day 25, lô 4 có 48 cờ E3 trên xe, nên cần kiểm xem đây có phải cờ đúng không trước khi kết luận. Đây là chỗ dễ nhầm nhất.
-2. **Day 24 ghi nhận pre-label bỏ sót vật gần xe ego hoặc bị che** (bài học 6). Ở Day 25, box Cyclist gần xe (0–20 m) bị cờ E2 nhiều. Chưa rõ là lỗi tương tự hay không.
-3. **Day 24 ghi nhận E6 có recall 0%** (0/11), tức script không bắt được box ma. Ở Day 25, E6 chỉ có vài trường hợp, nên chưa đủ dữ liệu để so.
-
-## 4. Giả thuyết nguyên nhân gốc
-
-| Giả thuyết | Bằng chứng hiện có | Độ tin cậy |
+| Vấn đề | Nguyên nhân gốc | Đề nghị cho đội model |
 | --- | --- | --- |
-| Pre-label của lo6 đặt đáy box cao hơn mặt đất (lỗi độ cao cả lô) | E2 ở mọi khoảng cách, 7/7 box có mặt đất lệch dương (số của Long trong issue #7) | Trung bình |
-| Pre-label của lo4 đặt kích thước Car nhỏ hơn bảng | Trung vị dài 3,54 m, cao 1,27 m | Trung bình |
-| Cờ E2 gần xe là cờ nhiễu của script | Day 24 có precision E2 16,9% | Thấp đến trung bình, cần kiểm |
-
-## 5. Đề nghị cho đội model
-
-1. Kiểm lại quy tắc đặt đáy box trên lo6 (TK-001).
-2. Kiểm lại kích thước Car trong tập lo4 (TK-002).
-3. Trước khi sửa script, kiểm cờ E2 gần xe trên camera để tách lỗi thật và cờ nhiễu (TK-003).
-
-## 6. Việc còn lại
-
-- Mở box trên CVAT để xác nhận từng ticket. Mỗi lần mở ghi một dòng vào `audit_log.csv`.
-- Điền lại bảng này sau khi Task 4 (Thinh) có số liệu sau sửa.
+| `lo6` nâng đáy `+0,5–0,7 m` (`TK-001`) | Lệch hệ quy chiếu Z / hiệu chuẩn mặt đất đầu vào khi sinh pre-label lô 6 | Kiểm tra pipeline tiền xử lý point cloud / offset Z của lô 6 |
+| `lo4` co kích thước Car `~0,85×` (`TK-002`) | Sai hệ số scale hoặc chuẩn hóa anchor/kích thước lớp Car ở lô 4 | Kiểm tra tham số suy luận / post-processing kích thước lớp Car |
+| Box ma `E6` có điểm nền (`TK-004`) | Ngưỡng `score` thấp hoặc không lọc cụm điểm thẳng đứng của hàng rào/công trình | Tăng ngưỡng lọc confidence theo khoảng cách, lọc hình dạng cụm điểm phẳng/thẳng đứng |
+| Nhạy `E2` ở Cyclist gần xe (`TK-003`) | Ít điểm mặt đất quanh xe ego hoặc che khuất làm ước lượng `ground_z` nhiễu | Dùng mặt phẳng đường cục bộ ổn định hơn thay cho phân vị 5% vòng 0–4 m |
