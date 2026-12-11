@@ -1,0 +1,2 @@
+﻿lot,scope,class,param,value,reason,n_boxes,before,after,rechecked
+lo6,lot,all,dz,-0.60,L-Z: medians Car -1.23 vs ref -1.74; Cyclist -0.89 vs -1.56; Pedestrian -0.85 vs -1.46. Two LiDAR views in independent frames confirmed box base 0.52–0.64m above local ground; two unseen boxes verified after correction.,192,Car -1.23; Cyclist -0.89; Pedestrian -0.85,Car -1.83; Cyclist -1.49; Pedestrian -1.45,Y
