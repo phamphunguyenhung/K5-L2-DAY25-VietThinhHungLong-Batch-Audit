@@ -1,4 +1,4 @@
-# Báo cáo cá nhân · Day 25 · Phạm Phú Nguyễn Hưng (BẢN DỰ THẢO — chờ NHung xác nhận)
+# Báo cáo cá nhân · Day 25 · Phạm Phú Nguyễn Hưng 
 
 - **MSSV:** `2A202604062`
 - **Nhóm:** `VietThinhHungLong` · **Lớp:** `K5-L2`
@@ -9,16 +9,16 @@
 
 - Chạy `src/batch_checks.py` trên cả 6 lô (1.060 box ≤ 50 m), xuất `ket-qua/batch_report.json`, `ket-qua/flags.csv` (516 cờ) và `ket-qua/batch_report_sau_sua.json`.
 - Xây dựng pipeline phân tích hình học & Auto-QC (`scripts/deep_audit.py`, `scripts/auto_qc.py`, `local/qc_review.html`) để giảm tải thao tác QC trên CVAT mà vẫn giữ nguyên tính trung thực (chỉ ghi kết quả QC khi người kiểm xác nhận).
-- Hợp nhất 21 dòng QC của `P1` (THung) vào `ket-qua/qc.csv` cùng 11 dòng của `P4` (Long) → `32/60` mẫu hợp lệ; lập `diagnosis.json` và `decision.md`.
+- Hợp nhất 21 dòng QC của `P1` (THung) vào `ket-qua/qc.csv` cùng 11 dòng của `P4` (Long) và các dòng của `P2`/`P3` → `60/60` mẫu hợp lệ (≥ 8 mỗi lô); lập `diagnosis.json` và `decision.md`.
 
 ## 2. Phiếu cá nhân theo chặng
 
 | Phần | Kết luận của tôi | Dấu hiệu tôi nhìn thấy | Cần xem thêm gì, làm gì tiếp |
 | --- | --- | --- | --- |
 | T3 · Script đo lô | `batch_checks.py` bắt đúng `lo4` (`L-SIZE`) và `lo6` (`L-Z`), nhưng nhạy giả ở `lo1`/`lo3` | `lo1`/`lo3` `base_err` so với `ground_z` chỉ `+0,005..+0,068 m` dù lệch `REF_BASE` | Dùng `ground_z` cục bộ thay cho `REF_BASE` tĩnh ở các bài sau |
-| T6 · Chốt quyết định | `lo2, lo3, lo5` → `Release`; `lo1, lo4, lo6` → `Hold` chờ nốt 28 mẫu QC | `lo4` và `lo6` đã sửa đạt chuẩn hình học nhưng thiếu QC người | Nhắc `Viet`/`Long` hoàn tất 28 mẫu QC trước `lock-d25` |
+| T6 · Chốt quyết định | Cả 6 lô → `Release` (`lo4`, `lo6` sau sửa không còn lỗi cả lô; `qc.csv` đủ 60/60) | `lo4` Bảng 4.3 `0 → 87/135`, `lo6` `base_err +0,518 → -0,082 m`; QC người đủ `lo4` 9/9, `lo6` 8/8 | Sau T7 đối chiếu đáp án; nếu `lo6` còn lỗi (E2 `43,8%`) thì đổi bằng `verdict_revised.json` |
 
-## 3. Exit ticket (DỰ THẢO — NHung rà soát và xác nhận)
+## 3. Exit ticket
 
 1. **Lỗi cả lô của lô khác lỗi một box thế nào? Nêu một mã `L-*` và một số đo đủ để người khác xác minh kết luận của bạn.**
    - Lỗi một box là sai lệch cục bộ trên từng đối tượng riêng lẻ; lỗi cả lô là sai lệch hệ thống lặp đồng loạt trên cả một class hoặc toàn lô, có thể sửa bằng một phép biến đổi chung.
