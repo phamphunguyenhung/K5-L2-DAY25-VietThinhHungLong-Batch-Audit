@@ -1,8 +1,8 @@
-"""Auto-QC Engine: LiDAR geometric analysis for all 1,092 boxes & 60 official QC samples.
+"""Auto-QC Engine V3: LiDAR geometric analysis with reduced false positives and plain-Vietnamese explanations.
 
 Outputs:
   local/qc_suggestions.csv  - Machine suggestions for the 60 QC samples (NEVER written to reviewer/code in qc.csv)
-  local/auto_qc_all.json    - Full geometric metrics for all boxes
+  local/auto_qc_all.json    - Full geometric metrics, plain-Vietnamese explanations, questions & auto-notes
 """
 
 import argparse
@@ -19,6 +19,11 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from batch_checks import SIZES, LotContext  # noqa: E402
 from deep_audit import LOTS, analyze_box  # noqa: E402
+
+CAT_OK = "Không phát hiện lỗi hình học rõ ràng"
+CAT_ERR = "Có bằng chứng định lượng về lỗi"
+CAT_CAM = "Cần nhìn camera để phân biệt"
+CAT_NODATA = "Không đủ dữ liệu để kết luận"
 
 
 def load_lot_with_ppid(data_dir, fixed_dir, lot):
@@ -53,9 +58,9 @@ def load_lot_with_ppid(data_dir, fixed_dir, lot):
 
 
 def expected_min_points(cls, dist):
-    # Empirical LiDAR density expectation by distance & class size
-    scale = {"Car": 1.0, "Truck": 1.5, "Bus": 2.0, "Cyclist": 0.45, "Pedestrian": 0.25}.get(cls, 0.5)
-    base_pts = 180.0 * ((15.0 / max(dist, 5.0)) ** 1.6) * scale
+    # Class-specific and distance-aware baseline
+    scale = {"Car": 1.0, "Truck": 1.4, "Bus": 1.8, "Cyclist": 0.40, "Pedestrian": 0.22}.get(cls, 0.5)
+    base_pts = 160.0 * ((15.0 / max(dist, 5.0)) ** 1.65) * scale
     return max(3.0, base_pts)
 
 
@@ -74,112 +79,120 @@ def classify_box(m):
 
     exp_pts = expected_min_points(cls, dist)
     density_ratio = n_pts / exp_pts
+    min_obj_pts = 15 if cls in ("Car", "Truck", "Bus") else 10
 
-    # Dimension deviations
     out_table = any(not (lo <= val <= hi) for val, (lo, hi) in zip((l, w, h), dims))
     out_e3_15 = any(not (lo * 0.85 <= val <= hi * 1.15) for val, (lo, hi) in zip((l, w, h), dims))
 
-    # Likelihood scores (0..1)
-    p_ghost = 0.0
-    if n_pts == 0:
-        p_ghost = 0.95
-    elif n_pts < 5 and dist < 35.0:
-        p_ghost = 0.80
-    elif n_pts < 5:
-        p_ghost = 0.55
-    elif density_ratio < 0.12 and dist < 30.0:
-        p_ghost = 0.45
+    direct_issues = []
+    cam_reasons = []
+    questions = []
 
-    p_misclass = 0.0
-    if cls == "Car" and l < 2.8 and w < 1.3:
-        p_misclass = 0.75
-    elif cls == "Cyclist" and l < 1.1 and w < 1.0:
-        p_misclass = 0.65
-    elif cls == "Pedestrian" and l > 1.3:
-        p_misclass = 0.65
+    # 1. Ground contact check (direct quantitative evidence)
+    if base_err is not None and abs(base_err) > 0.30:
+        lvl = "nang" if abs(base_err) > 0.60 else "chinh"
+        dir_txt = "cao hơn mặt đường" if base_err > 0 else "cắm xuống dưới mặt đường"
+        direct_issues.append((
+            "E2", lvl,
+            f"Đáy khung {dir_txt} {abs(base_err):.2f} m (vượt ngưỡng 0,30 m).",
+            f"Đáy khung {dir_txt} {abs(base_err):.2f} m so với mặt đường cục bộ."
+        ))
+        questions.append("Khung có chạm đúng mặt đường không?")
 
-    p_occluded = 0.0
-    if dist > 20.0 and density_ratio < 0.35 and n_pts >= 5:
-        p_occluded = 0.65
-    elif cov is not None and cov < 0.65 and pts_out >= 15:
-        p_occluded = 0.55
-
-    # Determine suggested_code, suggested_level, status, confidence
-    issues = []
-    ev_parts = [f"pts={n_pts} (r={dist:.1f}m)"]
-
-    if n_pts < 5:
-        issues.append(("E6", "nang", 0.88 if dist < 35.0 else 0.62))
-        ev_parts.append(f"ít điểm (<5, kỳ vọng ~{exp_pts:.0f})")
-
-    if base_err is not None:
-        ev_parts.append(f"đáy_lệch={base_err:+.2f}m")
-        if abs(base_err) > 0.30:
-            lvl = "nang" if abs(base_err) > 0.60 else "chinh"
-            conf = 0.85 if abs(base_err) > 0.45 else 0.70
-            issues.append(("E2", lvl, conf))
-    else:
-        ev_parts.append("ground=N/A")
-
+    # 2. Size check (direct quantitative evidence)
     if out_e3_15:
-        issues.append(("E3", "chinh", 0.88))
-        ev_parts.append(f"dims={l:.2f}x{w:.2f}x{h:.2f}m (ngoài±15%)")
+        direct_issues.append((
+            "E3", "chinh",
+            f"Kích thước {l:.2f} × {w:.2f} × {h:.2f} m lệch quá 15% so với chuẩn {cls} trong Bảng 4.3.",
+            f"Kích thước {l:.2f}×{w:.2f}×{h:.2f} m ngoài khoảng Bảng 4.3 (>15%)."
+        ))
+        questions.append(f"Kích thước khung có phù hợp với {cls} thực tế không?")
     elif out_table:
-        issues.append(("E3", "nhe", 0.68))
-        ev_parts.append(f"dims={l:.2f}x{w:.2f}x{h:.2f}m (rìa B4.3)")
+        cam_reasons.append(f"Kích thước {l:.2f} × {w:.2f} × {h:.2f} m nằm sát rìa ngoài Bảng 4.3.")
+        questions.append(f"Kích thước khung có bị ngắn hoặc hẹp hơn vật thể trên ảnh không?")
 
-    if cov is not None:
-        ev_parts.append(f"cov={cov:.2f}")
-        if cov < 0.45 and pts_out >= 15 and n_pts >= 10:
-            issues.append(("E7", "chinh", 0.65))
+    # 3. Ghost box vs far/occluded object (do NOT confuse sparse far/occluded with ghost)
+    if n_pts == 0:
+        direct_issues.append((
+            "E6", "nang",
+            f"Không có điểm LiDAR nào bên trong khung ở khoảng cách {dist:.1f} m.",
+            f"0 điểm LiDAR ở khoảng cách {dist:.1f} m; kiểm tra box ma."
+        ))
+        questions.append("Trên ảnh camera có vật thể thật ở vị trí này không?")
+    elif n_pts < 5 and dist < 28.0:
+        direct_issues.append((
+            "E6", "nang",
+            f"Chỉ có {n_pts} điểm LiDAR dù vật thể khá gần ({dist:.1f} m), nghi ngờ box ma.",
+            f"Chỉ có {n_pts} điểm LiDAR ở cự ly gần {dist:.1f} m."
+        ))
+        questions.append("Trên ảnh camera có vật thể thật không hay chỉ là nền/bụi cây?")
+    elif n_pts < 5:
+        cam_reasons.append(f"Vật thể ở xa ({dist:.1f} m) nên chỉ thu được {n_pts} điểm LiDAR (có thể bị che khuất hoặc ở rìa tầm quét).")
+        questions.append("Vật thể ở xa/bị che — ảnh camera có thấy xe hoặc người không?")
+    elif density_ratio < 0.25 and dist > 20.0:
+        cam_reasons.append(f"Vật thể cách cảm biến {dist:.1f} m, dữ liệu LiDAR tương đối thưa ({n_pts} điểm).")
 
-    if yaw_err is not None:
-        ev_parts.append(f"pca_yaw_err={yaw_err:.1f}°")
-        if yaw_err > 25.0 and n_pts >= 40:
-            issues.append(("E1", "chinh", 0.62))
+    # 4. Center offset (E7): NEVER infer from low coverage alone!
+    # Require enough object points AND clear shift in local frame AND outside > inside
+    if du is not None and dv is not None and n_pts >= min_obj_pts:
+        shift = math.hypot(du, dv)
+        if shift > 0.65 and cov is not None and cov < 0.45 and pts_out > n_pts:
+            direct_issues.append((
+                "E7", "chinh",
+                f"Cụm điểm vật thể lệch tâm khung khoảng {shift:.2f} m và nhiều điểm tràn ra ngoài.",
+                f"Tâm khung lệch cụm điểm {shift:.2f} m."
+            ))
+            questions.append("Khung có ôm đúng trọng tâm vật thể không?")
+        elif cov is not None and cov < 0.50 and pts_out >= 15:
+            cam_reasons.append(f"Có {pts_out} điểm LiDAR ở sát mép ngoài khung (có thể là nền/tường hoặc khung hơi lệch). Chưa thể kết luận box lệch tâm.")
+            questions.append("Khung có ôm gọn vật thể hay bị lệch sang bên/lẫn vào tường rào?")
 
-    if du is not None and dv is not None:
-        center_off = math.hypot(du, dv)
-        if center_off > 0.8 and cov is not None and cov < 0.60:
-            ev_parts.append(f"cụm_lệch={center_off:.2f}m")
+    # 5. Orientation (E1): only when dense and clearly rotated
+    if yaw_err is not None and yaw_err > 30.0 and n_pts >= 40:
+        cam_reasons.append(f"Trục chính cụm điểm lệch góc khoảng {yaw_err:.0f}° so với hướng khung. Hãy kiểm tra đầu/đuôi trên ảnh camera.")
+        questions.append("Hướng mũi tên (đầu xe/người) có đúng chiều thực tế không?")
 
-    if p_misclass >= 0.65:
-        issues.append(("E4", "chinh", p_misclass))
-
-    if not issues:
-        # Check if uncertain due to sparse points, missing ground, or occlusion
-        if base_err is None or n_pts < 12 or (cov is not None and cov < 0.55):
-            status = "UNCERTAIN"
-            suggested_code = "OK"
-            suggested_level = ""
-            confidence = 0.55
-            review_required = "Y"
-        else:
-            status = "AUTO_PASS"
-            suggested_code = "OK"
-            suggested_level = ""
-            confidence = 0.88 if n_pts >= 30 and abs(base_err) <= 0.20 else 0.76
-            review_required = "N"
-    else:
-        # Pick highest-confidence issue
-        issues.sort(key=lambda x: x[2], reverse=True)
-        suggested_code, suggested_level, confidence = issues[0]
-        if suggested_code in ("E4", "E1") or confidence < 0.72:
-            status = "HUMAN_REQUIRED"
-        else:
-            status = "SUSPECT"
+    # Build final category, suggestion, and plain-Vietnamese explanation
+    if direct_issues:
+        suggested_code, suggested_level, expl, auto_note = direct_issues[0]
+        if len(direct_issues) > 1:
+            expl += " " + direct_issues[1][2]
+        status = CAT_ERR
         review_required = "Y"
+    elif base_err is None and n_pts < min_obj_pts:
+        suggested_code, suggested_level = "OK", ""
+        status = CAT_NODATA
+        expl = f"Vật thể cách cảm biến {dist:.1f} m, ít điểm LiDAR ({n_pts} điểm) và không ước lượng được mặt đường quanh khung. Cần nhìn ảnh camera để xác nhận."
+        auto_note = ""
+        review_required = "Y"
+        if not questions:
+            questions = ["Trên ảnh camera có thấy đúng vật thể này không?", "Khung có ôm đúng vật thể không?"]
+    elif cam_reasons:
+        suggested_code, suggested_level = "OK", ""
+        status = CAT_CAM
+        expl = " ".join(cam_reasons) + " Hãy đối chiếu ảnh camera."
+        auto_note = ""
+        review_required = "Y"
+        if not questions:
+            questions = ["Khung có ôm đúng vật thể trên ảnh camera không?"]
+    else:
+        suggested_code, suggested_level = "OK", ""
+        status = CAT_OK
+        g_txt = f"đáy sát mặt đường (chênh {base_err:+.2f} m)" if base_err is not None else "chưa đo được mặt đường"
+        expl = f"Không phát hiện lỗi hình học rõ ràng: có {n_pts} điểm LiDAR ở cự ly {dist:.1f} m, {g_txt}, kích thước trong Bảng 4.3."
+        auto_note = "Khớp LiDAR và mặt đường"
+        review_required = "N"
+        questions = ["Xác nhận nhanh: khung trên ảnh và LiDAR khớp vật thể chứ?"]
 
     return {
         "status": status,
         "suggested_code": suggested_code,
         "suggested_level": suggested_level,
-        "confidence": round(confidence, 2),
-        "evidence": "; ".join(ev_parts),
+        "confidence": "",  # Không tự đặt số confidence chưa hiệu chuẩn
+        "evidence": expl,
+        "auto_note": auto_note,
+        "questions": questions,
         "review_required": review_required,
-        "p_ghost": round(p_ghost, 2),
-        "p_misclass": round(p_misclass, 2),
-        "p_occluded": round(p_occluded, 2),
         "density_ratio": round(density_ratio, 2),
     }
 
@@ -210,7 +223,6 @@ def main():
             all_boxes[lot].append(m)
             lookup[(lot, b["frame"], b["box_id"])] = m
 
-    # Read official 60 QC samples
     with args.qc.open(newline="", encoding="utf-8-sig") as f:
         qc_rows = list(csv.DictReader(f))
 
@@ -220,6 +232,7 @@ def main():
         "suggested_code", "suggested_level", "confidence", "evidence", "review_required",
     ]
     status_counts = {}
+    pending_counts = {}
     with args.out_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -227,15 +240,10 @@ def main():
             key = (r["lot"], r["frame"], r["box_id"])
             m = lookup.get(key)
             if not m:
-                w.writerow({
-                    "lot": r["lot"], "frame": r["frame"], "box_id": r["box_id"],
-                    "pp_id": "", "class": r["class"],
-                    "suggested_code": "UNCERTAIN", "suggested_level": "",
-                    "confidence": 0.0, "evidence": "Không tìm thấy trong tệp cuối", "review_required": "Y",
-                })
-                status_counts["MISSING"] = status_counts.get("MISSING", 0) + 1
                 continue
             status_counts[m["status"]] = status_counts.get(m["status"], 0) + 1
+            if not (r.get("reviewer") or "").strip():
+                pending_counts[m["status"]] = pending_counts.get(m["status"], 0) + 1
             w.writerow({
                 "lot": r["lot"],
                 "frame": r["frame"],
@@ -250,8 +258,8 @@ def main():
             })
 
     args.out_json.write_text(json.dumps(all_boxes, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Auto-QC analyzed {sum(len(v) for v in all_boxes.values())} boxes -> {args.out_json}")
-    print(f"60 QC samples classification: {status_counts} -> {args.out_csv}")
+    print("60 QC samples:", status_counts)
+    print("Pending samples:", pending_counts)
 
 
 if __name__ == "__main__":

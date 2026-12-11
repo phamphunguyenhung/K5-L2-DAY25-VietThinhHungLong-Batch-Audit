@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 25 · Trạm kiểm định chất lượng</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--bd:#cbd5e1;--tx:#0f172a;--mu:#475569;--ac:#1d4ed8;--ok:#15803d;--bad:#b91c1c;--wn:#b45309}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:15px "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+h1{font-size:17px;margin:0;font-weight:800}
+.badge{padding:3px 10px;border:1px solid var(--bd);border-radius:6px;background:#f1f5f9;font-weight:600}
+.bar{width:160px;height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+select,input,button{height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fff;color:var(--tx)}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:default}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(340px,2fr);gap:12px;padding:12px 16px}
+.col{min-height:0;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:800}
+#view{position:relative;flex:1;min-height:200px;background:#0f172a;border-radius:8px;overflow:hidden;cursor:zoom-in}
+#view.fs{position:fixed;inset:0;z-index:50;border-radius:0}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage img{display:block}#stage canvas{position:absolute;left:0;top:0;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tools button{height:28px;font-size:13px}
+button.on{outline:2px solid var(--ac);background:#dbeafe}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.imgs img{width:100%;border:1px solid var(--bd);border-radius:6px;cursor:zoom-in;background:#fff}
+.sus{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px}
+.q{margin:2px 0;color:var(--mu)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big button{height:52px;font-size:16px;border-width:2px}
+.big .ok{background:#dcfce7;color:var(--ok);border-color:#4ade80}.big .no{background:#fee2e2;color:var(--bad);border-color:#f87171}
+.big .oth{background:#fff;border-color:var(--ac);color:var(--ac)}.big .skip{background:#f1f5f9}
+.errs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.errs button{min-height:54px;height:auto;padding:4px 8px;text-align:left;line-height:1.25}
+.errs button.on,.big button.on{outline:3px solid var(--ac)}
+.mu{color:var(--mu);font-size:13px}kbd{border:1px solid var(--bd);border-radius:4px;background:#f1f5f9;padding:0 5px;font-size:12px}
+#msg{font-weight:700;max-width:100%}.done-tag{color:var(--ok);font-weight:700}
+.empty{margin:auto;text-align:center;font-size:20px}
+@media (max-height:800px){.big button{height:42px;font-size:14px}.errs button{min-height:46px;font-size:13px}}
+@media (max-width:1100px){main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
+</style></head><body>
+<header>
+  <h1>Trạm kiểm định chất lượng · Day 25</h1>
+  <span class="badge" id="prog"></span><div class="bar"><i id="barfill"></i></div><span class="badge" id="left"></span>
+  <label>Người kiểm <select id="rev"><option value="">— chọn —</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select></label>
+  <label>Lô <select id="fl"></select></label>
+  <label>Chế độ <select id="fm"><option value="P">Chỉ mẫu chưa xong</option><option value="D">Xem lại mẫu đã xong</option></select></label>
+  <button id="undo">↶ Hoàn tác (U)</button><button class="p" id="save">Lưu (S)</button><button id="finish">Hoàn tất</button>
+  <span id="msg"></span>
+</header>
+<main>
+  <div class="col">
+    <div class="title" id="title"></div>
+    <div class="tools" id="camtools"></div>
+    <div id="view"><div id="stage"><img id="camimg" draggable="false"><canvas id="cv"></canvas></div></div>
+    <div class="mu">Cuộn chuột để phóng to · kéo để di chuyển · bấm đúp hoặc <kbd>F</kbd> để toàn màn hình · <kbd>Space</kbd> ảnh camera tiếp theo</div>
+  </div>
+  <div class="col" style="overflow:auto">
+    <div class="imgs"><div><div class="mu">Nhìn từ trên xuống</div><img id="bev"></div><div><div class="mu">Nhìn từ mặt bên</div><img id="side"></div></div>
+    <div class="sus" id="sus"></div>
+    <div class="card"><div id="qs"></div></div>
+    <div class="big" id="big"></div>
+    <div class="card" id="errbox" style="display:none">
+      <div class="errs" id="errs"></div>
+      <div class="tools" style="margin-top:8px"><span>Mức độ:</span><span id="lvls"></span></div>
+      <button class="p" id="confirmBtn" style="width:100%;height:48px;font-size:16px;margin-top:8px" onclick="confirmIt()">✔ Xác nhận lỗi này &amp; sang mẫu tiếp (Enter)</button>
+    </div>
+    <input id="note" placeholder="Ghi chú (tự điền từ số liệu, có thể sửa)">
+    <div class="mu"><kbd>0</kbd> OK · <kbd>1–8</kbd> lỗi · <kbd>Enter</kbd> xác nhận · <kbd>A</kbd>/<kbd>D</kbd> trước/sau · <kbd>U</kbd> hoàn tác · <kbd>S</kbd> lưu · <kbd>F</kbd> toàn màn hình</div>
+  </div>
+</main>
+<script>
+const ROWS=__DATA__;
+const ERR={E1:'Sai hướng',E2:'Lệch đáy',E3:'Sai kích thước',E4:'Sai loại vật thể',E5:'Thiếu box',E6:'Box ma',E7:'Lệch tâm',E8:'Sai trạng thái che khuất'};
+const DESC={E1:'Ngược hướng: mũi tên đỏ chỉ ngược, lệch hướng hơn 90°',E2:'Lệch đáy: đáy khung cách mặt đất hơn 0,3 m (lơ lửng hoặc chìm)',E3:'Sai kích thước: dài/rộng/cao lệch hơn 15% so với vật thật',E4:'Sai loại vật thể: ví dụ Cyclist nhưng thực ra là Pedestrian',E5:'Thiếu box: có vật thật nhưng chưa được vẽ khung',E6:'Box ma: có khung nhưng bên trong không có vật gì',E7:'Lệch tâm: tâm khung lệch khỏi tâm vật hơn 0,3 m',E8:'Sai trạng thái che khuất: đánh dấu bị che nhưng thực tế thấy rõ (hoặc ngược lại)'};
+const LVN={nhe:'Nhẹ',chinh:'Đáng kể',nang:'Nặng'};
+const QS={E1:'Mũi tên đỏ có chỉ đúng hướng đầu xe / hướng người đi không?',E2:'Đáy khung có chạm mặt đường không (không lơ lửng, không chìm)?',E3:'Kích thước khung có vừa với vật thể không?',E4:'Loại vật thể (Car/Cyclist/Pedestrian) có đúng không?',E5:'Có vật thể nào chưa được vẽ khung không?',E6:'Có đúng là có vật thể bên trong khung không?',E7:'Khung có ôm đúng vật thể không, hay đang lệch sang bên?',E8:'Trạng thái bị che khuất có hợp lý không?'};
+const $=id=>document.getElementById(id), LS='qc_v3_session';
+const done=r=>!!(r.reviewer&&(r.code==='OK'||(r.code&&r.level)));
+const orig=ROWS.map(r=>({reviewer:r.reviewer,code:r.code,level:r.level,note:r.note}));
+let S=Object.assign({sel:0,rev:'',lot:'',mode:'P',skip:[]},JSON.parse(localStorage.getItem(LS)||'{}'));
+const Q=new URLSearchParams(location.search);if(Q.get('mode'))S.mode=Q.get('mode');if(Q.has('lot'))S.lot=Q.get('lot');
+let cur={code:'',level:''}, camI=0, undoStack=[], pending=new Set(), view={s:1,x:0,y:0}, showBox=true, cvat={tasks:{}};
+const persist=()=>localStorage.setItem(LS,JSON.stringify(S));
+const msg=(t,c)=>{$('msg').style.color=c||'var(--ok)';$('msg').textContent=t;clearTimeout(msg.t);if(c!=='var(--bad)')msg.t=setTimeout(()=>$('msg').textContent='',4000)};
+
+function queue(){return ROWS.map((r,i)=>i).filter(i=>{const r=ROWS[i];if(S.lot&&r.lot!==S.lot)return false;if(Q.get('code')&&r.code!==Q.get('code'))return false;return S.mode==='D'?done(r):!done(r)})}
+function updTop(){const d=ROWS.filter(done).length;$('prog').textContent=`${d}/${ROWS.length} đã xong`;$('barfill').style.width=(100*d/ROWS.length)+'%';
+  const q=queue();$('left').textContent=S.mode==='P'?`Còn ${q.length} mẫu`:`${q.length} mẫu đã xong`}
+function suggestion(r){const m=(r.sug||'').split(' ')[0];return /^E[1-8]$/.test(m)?m:''}
+function autoNote(r,code){const e=(r.evidence||'').replace(/^\[[^\]]*\]\s*/,'');return code&&code!=='OK'?`Qua kiểm tra mắt: ${ERR[code]||code}. ${e}`.trim().slice(0,300):''}
+
+function load(i){
+  S.sel=i;persist();const r=ROWS[i];if(!r){renderEmpty();return}
+  cur={code:r.code||'',level:r.level||''};camI=Math.max(0,r.cams.indexOf(r.best_cam));
+  $('note').value=r.note||'';
+  const sg=suggestion(r),q=queue(),pos=q.indexOf(i)+1;
+  const cv=cvat.tasks[r.lot]||({lo1:85,lo2:86,lo3:87,lo4:88,lo5:89,lo6:90})[r.lot];
+  $('title').innerHTML=`Lô ${r.lot.slice(2)} · ${r.class} · pp_id ${r.pp_id} <span class="badge">${r.frame} · ${r.box_id}</span> <span class="mu">mẫu ${pos}/${q.length}</span> ${done(r)?'<span class="done-tag">✓ đã xong ('+r.code+')</span>':''}
+   <a class="badge" target="_blank" href="http://localhost:8080/tasks/${cv}" title="Mở task rồi chuyển tới frame ${r.frame_idx+1}">Mở CVAT · task ${cv} · frame ${r.frame_idx+1} · tìm pp_id ${r.pp_id}</a>`;
+  $('bev').src=r.bev;$('side').src=r.side;$('bev').onclick=()=>window.open(r.bev);$('side').onclick=()=>window.open(r.side);
+  $('sus').innerHTML=sg?`<b>Máy nghi ngờ: ${ERR[sg]} (${sg})</b> — ${DESC[sg].split(': ')[1]}<br>${r.evidence}`:`<b>Máy chưa thấy lỗi hình học rõ ràng.</b><br>${r.evidence||'Hãy đối chiếu ảnh camera.'}`;
+  $('qs').innerHTML=`<b>Hãy kiểm tra:</b><div class="q">• ${QS[sg||'E7']}</div><div class="q">• Đáy khung có chạm mặt đường không?</div><div class="q">• Kích thước và hướng có hợp lý không?</div>`;
+  renderBtns();loadCam();updTop();
+}
+function renderEmpty(){$('title').textContent='';$('sus').innerHTML='<div class="empty">🎉 Không còn mẫu nào trong danh sách này.</div>';$('qs').innerHTML='';$('big').innerHTML='';$('errbox').style.display='none';$('camtools').innerHTML='';$('camimg').removeAttribute('src');$('bev').removeAttribute('src');$('side').removeAttribute('src');updTop()}
+function renderBtns(){
+  const r=ROWS[S.sel],sg=suggestion(r);
+  $('big').innerHTML=`<button class="ok ${cur.code==='OK'?'on':''}" onclick="pick('OK')">✔ Đúng — OK (0)</button>
+   <button class="no ${sg&&cur.code===sg?'on':''}" ${sg?'':'disabled'} onclick="pick('${sg}')">✘ Sai như máy đề xuất${sg?': '+ERR[sg]:''}</button>
+   <button class="oth ${cur.code&&cur.code!=='OK'&&cur.code!==sg?'on':''}" onclick="showErr()">Chọn lỗi khác…</button>
+   <button class="skip" onclick="skip()">Chưa chắc — bỏ qua</button>`;
+  $('errbox').style.display=cur.code&&cur.code!=='OK'?'block':'none';$('confirmBtn').style.display=cur.code&&cur.code!=='OK'?'block':'none';
+  $('errs').innerHTML=Object.keys(ERR).map((c,i)=>`<button class="${cur.code===c?'on':''}" onclick="pick('${c}')"><b>${i+1}. ${ERR[c]}</b> <span class="mu">(${c})</span><br><span class="mu" style="font-weight:400">${DESC[c].split(': ')[1]}</span></button>`).join('');
+  $('lvls').innerHTML=['nhe','chinh','nang'].map(l=>`<button class="${cur.level===l?'on':''}" onclick="setLevel('${l}')">${LVN[l]}</button>`).join(' ');
+}
+function showErr(){$('errbox').style.display='block';$('confirmBtn').style.display=cur.code&&cur.code!=='OK'?'block':'none'}
+function pick(c){cur.code=c;const r=ROWS[S.sel];
+  if(c==='OK'){cur.level='';$('note').value='';confirmIt();return}
+  if(!$('note').value||$('note').dataset.auto==='1'){$('note').value=autoNote(r,c);$('note').dataset.auto='1'}
+  if(!cur.level){const l=(r.sug.split(' ')[1]||'');cur.level=(['nhe','chinh','nang'].includes(l)&&c===suggestion(r))?l:'chinh'}
+  renderBtns()}
+function setLevel(l){if(!cur.code||cur.code==='OK')return;cur.level=l;renderBtns();}
+function skip(){if(!S.skip.includes(S.sel))S.skip.push(S.sel);persist();advance(1);msg('Đã bỏ qua — sẽ quay lại sau','var(--wn)')}
+async function confirmIt(){
+  const r=ROWS[S.sel];
+  if(!S.rev){msg('Hãy chọn người kiểm (P1–P4) ở thanh trên','var(--bad)');$('rev').focus();return}
+  if(!cur.code){msg('Chưa chọn kết quả','var(--bad)');return}
+  if(cur.code!=='OK'&&!cur.level){msg('Chọn mức độ: nhẹ / đáng kể / nặng','var(--bad)');return}
+  const was=done(r);if(was&&S.rev!==r.reviewer&&!confirm(`Mẫu này đã do ${r.reviewer} xác nhận. Ghi đè bằng ${S.rev}?`))return;
+  undoStack.push({i:S.sel,prev:{reviewer:r.reviewer,code:r.code,level:r.level,note:r.note},wasDone:was});
+  Object.assign(r,{reviewer:S.rev,code:cur.code,level:cur.code==='OK'?'':cur.level,note:$('note').value.trim()});
+  await saveRows([S.sel],was);advance(1,true)}
+const key=r=>r.lot+'|'+r.frame+'|'+r.box_id;
+function backup(r){const b=JSON.parse(localStorage.getItem('qc_v3_unsaved')||'{}');b[key(r)]={lot:r.lot,frame:r.frame,box_id:r.box_id,reviewer:r.reviewer,code:r.code,level:r.level,note:r.note};localStorage.setItem('qc_v3_unsaved',JSON.stringify(b))}
+function unbackup(r){const b=JSON.parse(localStorage.getItem('qc_v3_unsaved')||'{}');delete b[key(r)];localStorage.setItem('qc_v3_unsaved',JSON.stringify(b))}
+async function saveRows(idx,over){
+  const rows=idx.map(i=>ROWS[i]).filter(done);if(!rows.length)return;
+  rows.forEach(backup); // luôn giữ bản sao trên máy trước khi gửi server
+  try{const res=await fetch('/api/save-qc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows,allow_overwrite:!!over})});
+    const j=await res.json();if(!res.ok)throw 0;
+    if(j.saved<rows.length){idx.forEach(i=>pending.add(i));msg('KHÔNG lưu được: '+(j.skipped||[]).join('; '),'var(--bad)');return}
+    rows.forEach(unbackup);idx.forEach(i=>pending.delete(i));msg(`Đã lưu vào ket-qua/qc.csv (${j.saved} dòng)`)}
+  catch(e){idx.forEach(i=>pending.add(i));msg('CHƯA LƯU được vào file — mở bằng START_QC.bat. Kết quả vẫn được giữ trên trình duyệt.','var(--bad)')}}
+async function undo(){const u=undoStack.pop();if(!u){msg('Không có gì để hoàn tác','var(--wn)');return}
+  const r=ROWS[u.i];Object.assign(r,u.prev);
+  const o=orig[u.i];
+  if(u.prev.code||u.prev.reviewer){await saveRows([u.i],true)}
+  else{ // ghi lại dòng rỗng
+    try{await fetch('/api/save-qc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows:[{...r}],allow_overwrite:true,clear:true})});}catch(e){}
+    msg('Đã hoàn tác trong phiên (qc.csv giữ giá trị đã lưu nếu server không hỗ trợ xóa)','var(--wn)')}
+  S.mode=S.mode;load(u.i)}
+function advance(d,afterConfirm){
+  const q=queue();let n;
+  if(afterConfirm&&S.mode==='P'){n=q.find(i=>!S.skip.includes(i)&&i>S.sel)??q.find(i=>!S.skip.includes(i))??q[0]}
+  else{const p=q.indexOf(S.sel);n=q[Math.min(q.length-1,Math.max(0,(p<0?0:p+d)))]}
+  n===undefined?renderEmpty():load(n)}
+$('undo').onclick=undo;$('save').onclick=()=>saveRows([...pending],true).then(()=>pending.size||msg('Đã lưu hết'));
+$('finish').onclick=()=>{const left=ROWS.filter(r=>!done(r)).length;msg(left?`Còn ${left} mẫu chưa xong — chưa thể hoàn tất`:'Đủ 60/60 — chạy FINALIZE.bat để hoàn thiện hồ sơ',left?'var(--bad)':'var(--ok)')};
+$('note').oninput=()=>{$('note').dataset.auto='0'};
+
+/* ---- camera + overlay + zoom ---- */
+function camName(){const r=ROWS[S.sel];return r.cams[camI]||r.best_cam}
+function loadCam(){
+  const r=ROWS[S.sel],c=camName(),img=$('camimg');
+  $('camtools').innerHTML=r.cams.map((n,i)=>`<button class="${i===camI?'on':''}" onclick="camI=${i};loadCam()">${n===r.best_cam?'★ ':''}${n}</button>`).join('')+
+   `<span class="mu">★ = camera tự chọn</span><button class="${showBox?'on':''}" onclick="showBox=!showBox;drawOverlay()">Khung 3D</button><button onclick="fit(true)">Quanh vật thể</button><button onclick="fit(false)">Toàn cảnh</button>`+
+   (r.verified?'':'<span class="mu" style="color:var(--wn)">Chưa xác minh được phép chiếu — không vẽ khung lên ảnh</span>');
+  img.onload=()=>{requestAnimationFrame(()=>fit(c===r.best_cam&&r.verified));$("cv").width=img.naturalWidth;$('cv').height=img.naturalHeight;drawOverlay();fit(c===r.best_cam&&r.verified)};
+  img.src=`../data/${r.lot}/cameras/${r.frame}/${c}.jpg`;}
+function drawOverlay(){
+  const r=ROWS[S.sel],cv=$('cv'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+  if(!showBox||!r.verified||camName()!==r.best_cam||!r.corners.length)return;
+  const P=r.corners,E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  c.strokeStyle='#ef4444';c.lineWidth=Math.max(2,cv.width/600);
+  E.forEach(([a,b])=>{c.beginPath();c.moveTo(P[a][0],P[a][1]);c.lineTo(P[b][0],P[b][1]);c.stroke()})}
+function apply(){$('stage').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
+function fit(crop){
+  const v=$('view'),img=$('camimg'),W=img.naturalWidth||1920,H=img.naturalHeight||1020,r=ROWS[S.sel];
+  const vw=v.clientWidth,vh=v.clientHeight;
+  if(crop&&r.corners.length){const xs=r.corners.map(p=>p[0]),ys=r.corners.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const w=Math.max(x1-x0,60)*2.6,h=Math.max(y1-y0,60)*2.6,s=Math.min(vw/w,vh/h,6);
+    view={s,x:vw/2-s*(x0+x1)/2,y:vh/2-s*(y0+y1)/2}}
+  else{const s=Math.min(vw/W,vh/H);view={s,x:(vw-W*s)/2,y:(vh-H*s)/2}}
+  apply()}
+const V=$('view');
+V.addEventListener('wheel',e=>{e.preventDefault();const b=V.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,k=e.deltaY<0?1.2:1/1.2,ns=Math.min(12,Math.max(.1,view.s*k));
+  view.x=mx-(mx-view.x)*ns/view.s;view.y=my-(my-view.y)*ns/view.s;view.s=ns;apply()},{passive:false});
+let drag=null;V.onmousedown=e=>{drag={x:e.clientX-view.x,y:e.clientY-view.y}};
+window.onmousemove=e=>{if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;apply()}};window.onmouseup=()=>drag=null;
+V.ondblclick=toggleFs;function toggleFs(){V.classList.toggle('fs');setTimeout(()=>fit(true),50)}
+window.onresize=()=>fit(true);
+
+/* ---- keys ---- */
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='0')pick('OK');else if(/^[1-8]$/.test(k))pick('E'+k);
+  else if(k==='enter')confirmIt();else if(k===' '){e.preventDefault();const r=ROWS[S.sel];camI=(camI+1)%r.cams.length;loadCam()}
+  else if(k==='d'||k==='arrowright')advance(1);else if(k==='a'||k==='arrowleft')advance(-1);
+  else if(k==='f')toggleFs();else if(k==='u')undo();else if(k==='s'){e.preventDefault();$('save').click()}
+  else if(k==='escape')V.classList.remove('fs');
+  else if(k==='h')setLevel('nhe');else if(k==='j')setLevel('chinh');else if(k==='k')setLevel('nang')});
+
+/* ---- init ---- */
+async function init(){
+  try{const st=await (await fetch('/api/qc-state')).json(); // lấy trạng thái mới nhất từ qc.csv
+    st.rows.forEach(s=>{const r=ROWS.find(x=>x.lot===s.lot&&x.frame===s.frame&&x.box_id===s.box_id);if(r)Object.assign(r,{reviewer:s.reviewer,code:s.code,level:s.level,note:s.note})})}catch(e){msg('Không kết nối server — mở bằng START_QC.bat','var(--bad)')}
+  const ub=JSON.parse(localStorage.getItem('qc_v3_unsaved')||'{}');
+  ROWS.forEach((r,i)=>{const u=ub[key(r)];if(u&&!done(r)){Object.assign(r,u);pending.add(i)}});
+  if(pending.size){await saveRows([...pending],false);}
+  try{cvat=await (await fetch('/api/cvat-info')).json()}catch(e){}
+  const lots=[...new Set(ROWS.map(r=>r.lot))];
+  $('fl').innerHTML='<option value="">Tất cả lô</option>'+lots.map(l=>`<option value="${l}">${l} (${ROWS.filter(r=>r.lot===l&&!done(r)).length} chờ)</option>`).join('');
+  $('fl').value=S.lot;$('fm').value=S.mode;$('rev').value=S.rev;
+  $('rev').onchange=()=>{S.rev=$('rev').value;persist()};
+  $('fl').onchange=()=>{S.lot=$('fl').value;persist();advance(0)};
+  $('fm').onchange=()=>{S.mode=$('fm').value;persist();advance(0)};
+  const q=queue();if(!q.length)return renderEmpty();
+  load(q.includes(S.sel)?S.sel:q[0]);
+}
+window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=''}});
+init();
+</script></body></html>

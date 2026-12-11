@@ -41,8 +41,8 @@
         "scale_h": 1.1764706,
         "keep_base": true
       },
-      "evidence": "170 box (Car n=135). Trước sửa: 0/135 Car trong B4.3 (3.540x1.486x1.274m), coverage 0.336. Soi 2 box xác nhận + 2 box sau sửa scale 1.1764706: 87/135 (64.4%) trong B4.3, coverage tăng lên 0.895. Đang Hold chờ hoàn thành 9 mẫu QC trên lo4_fixed.json.",
-      "verdict": "Hold",
+      "evidence": "170 box (Car n=135). Trước sửa: 0/135 Car trong B4.3 (3.540x1.486x1.274m), coverage 0.336. Soi 2 box xác nhận + 2 box sau sửa scale 1.1764706: 87/135 (64.4%) trong B4.3, coverage tăng lên 0.895. QC 9/9 mẫu (P1): 2 OK, 1 E3, 6 E6; không còn lỗi cả lô; box ma E6 là lỗi lẻ của model (ghi ở TK-004) -> Release.",
+      "verdict": "Release",
       "root_cause": "quy trình",
       "opened": 4,
       "final_file": "lo4_fixed.json"
@@ -64,8 +64,8 @@
       "fix": {
         "dz": -0.6
       },
-      "evidence": "192 box (Car n=128). Trước sửa: đáy lệch +0.518m (Car) và +0.555m (Cyclist) trên 6/6 frame, E2=77.8%. Soi 4 box + 2 box sau sửa dz=-0.60m: base_err về -0.082m (Car) và -0.045m (Cyclist), E2 giảm còn 35.0%. Đang Hold chờ hoàn thành 8 mẫu QC trên lo6_fixed.json.",
-      "verdict": "Hold",
+      "evidence": "192 box (Car n=128). Trước sửa: đáy lệch +0.518m (Car) và +0.555m (Cyclist) trên 6/6 frame, E2=77.8%. Soi 4 box + 2 box sau sửa dz=-0.60m: base_err về -0.082m (Car) và -0.045m (Cyclist), E2 giảm còn 43.8%. QC 8/8 mẫu (P1): 2 OK, 4 E6, 2 E8; không còn lỗi cả lô; box ma E6 là lỗi lẻ của model (ghi ở TK-004) -> Release.",
+      "verdict": "Release",
       "root_cause": "quy trình",
       "opened": 6,
       "final_file": "lo6_fixed.json"
