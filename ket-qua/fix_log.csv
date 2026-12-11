@@ -1,0 +1,3 @@
+﻿lot,scope,class,param,value,reason,n_boxes,before,after,rechecked
+lo6,lot,all,dz,-0.60,L-Z được xác nhận trên hai frame độc lập; median base ban đầu lệch lên khoảng 0.5–0.7m so với mặt đường và mốc tham chiếu.,192,Car -1.23; Cyclist -0.89; Pedestrian -0.85,Car -1.83; Cyclist -1.49; Pedestrian -1.45,Y
+lo4,lot,Car,scale-l/w/h,1.1764706 / 1.1764706 / 1.1764706,"L-SIZE: 0/135 Car nằm trong Bảng 4.3; kích thước median bằng gần 0.85× các lô khác. Hai box mở có LiDAR xác nhận; scale đồng đều, giữ đáy. Sau sửa 87/135 (64.4%) nằm trong bảng.",135,3.540 / 1.486 / 1.274,4.164 / 1.749 / 1.499; 87/135 in-table,Y
